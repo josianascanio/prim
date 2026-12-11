@@ -18,6 +18,26 @@ import 'order_line_helper.dart';
 
 bool hasPrintableFE(Map<String, dynamic>? info) => FESession.hasFEConfig && (info?['url']?.toString().trim().isNotEmpty ?? false);
 
+/// Uses the document type belonging to this order, including historical orders.
+String orderRollTicketTitle(Map<String, dynamic> order) {
+  final docType = order['doctypetarget'];
+  final feName = docType?['FE_tipoDocumento'];
+  if (feName != null) return feName.toString();
+
+  // Older callers may only carry the document type ID and its normal name.
+  final id = docType?['id'];
+  if (id != null && !(docType as Map).containsKey('FE_tipoDocumento')) {
+    for (final doc in POS.docTypesComplete) {
+      if (doc['id']?.toString() == id.toString()) {
+        final name = doc['FE_tipoDocumento'];
+        if (name != null) return name.toString();
+        break;
+      }
+    }
+  }
+  return docType?['name']?.toString() ?? '';
+}
+
 bool _hasHeaderValue(dynamic value) {
   final text = value?.toString().trim() ?? '';
   return text.isNotEmpty && text != '?';
@@ -406,21 +426,7 @@ Future<Map<String, dynamic>?> fetchElectronicInvoiceInfo({required int orderId})
   }
 }
 
-/// A rendered roll ticket and its finite paper size, in PDF points.
-class POSTicketDocument {
-  const POSTicketDocument({required this.bytes, required this.format});
-
-  final Uint8List bytes;
-  final PdfPageFormat format;
-}
-
 Future<Uint8List> generatePOSTicket(
-  Map<String, dynamic> order, {
-  required BuildContext context,
-  Map<String, dynamic>? electronicInvoiceInfo,
-}) async => (await generatePOSTicketDocument(order, context: context, electronicInvoiceInfo: electronicInvoiceInfo)).bytes;
-
-Future<POSTicketDocument> generatePOSTicketDocument(
   Map<String, dynamic> order, {
   required BuildContext context,
   Map<String, dynamic>? electronicInvoiceInfo,
@@ -440,7 +446,7 @@ Future<POSTicketDocument> generatePOSTicketDocument(
   bool hasHeaderValue(dynamic value) => _hasHeaderValue(value);
   String money(num? v) => 'B/.${formatAmount(v)}';
 
-  String docTypename = order['doctypetarget']?['name'] ?? '';
+  final docTypename = orderRollTicketTitle(order);
 
   // Order fields (safe access)
   final docNo = str(order['DocumentNo']);
@@ -677,13 +683,7 @@ Future<POSTicketDocument> generatePOSTicketDocument(
     ),
   );
 
-  // Saving lays out the roll and resolves its initially infinite height.
-  final bytes = await pdf.save();
-  final page = pdf.document.pdfPageList.pages.single.pageFormat;
-  if (!page.width.isFinite || !page.height.isFinite || page.width <= 0 || page.height <= 0) {
-    throw StateError('Invalid POS ticket paper size');
-  }
-  return POSTicketDocument(bytes: bytes, format: PdfPageFormat(page.width, page.height));
+  return pdf.save();
 }
 
 Map<String, Map<String, double>> _calculateTaxSummary(List<dynamic> records) {

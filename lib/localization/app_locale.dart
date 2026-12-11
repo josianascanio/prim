@@ -1,4 +1,8 @@
 class AppLocale {
+  static const startupLoading = 'startupLoading';
+  static const startupFailed = 'startupFailed';
+  static const startupHelp = 'startupHelp';
+  static const startupLog = 'startupLog';
   static const String ticketUsingCUFE = 'ticketUsingCUFE';
   static const String pacResolutionDate = 'pacResolutionDate';
   static const String pacResolutionNumber = 'pacResolutionNumber';
@@ -150,6 +154,8 @@ class AppLocale {
   static const String register = 'register';
   static const String noAccount = 'noAccount';
   static const String closeCash = 'closeCash';
+  static const String closeCashFrom = 'closeCashFrom';
+  static const String closeCashUntil = 'closeCashUntil';
   static const String mycloseCashs = 'mycloseCashs';
 
   static const String confirmCreateCustomer = 'confirmCreateCustomer';
@@ -507,6 +513,10 @@ class AppLocale {
   static const String returnValidationError = 'returnValidationError';
 
   static const Map<String, dynamic> en = {
+    startupLoading: 'Starting application…',
+    startupFailed: 'Primware could not finish starting.',
+    startupHelp: 'Close the application and contact support with the startup log. Your local data has not been deleted.',
+    startupLog: 'Startup log:',
     ticketUsingCUFE: 'using the CUFE:',
     pacResolutionDate: 'dated {date}',
     pacResolutionNumber: 'Resolution No. {resolution}',
@@ -543,7 +553,7 @@ class AppLocale {
     ticketGrandTotalLabel: 'Grand total',
     ticketElectronicInvoiceTitle: 'ELECTRONIC INVOICE',
     ticketInvoiceAccessKeyConsultation: 'Consult using the access key at:',
-    ticketReceiptNumberLabel: 'Receipt',
+    ticketReceiptNumberLabel: 'Number',
     ticketServedByLabel: 'Served by',
     ticketIdentificationLabel: 'Identification',
     ticketItemLabel: 'Item',
@@ -824,6 +834,8 @@ class AppLocale {
     login: 'Login',
     user: 'User',
     pass: 'Password',
+    closeCashFrom: 'From',
+    closeCashUntil: 'Until',
     mycloseCashs: 'My Close Cashs',
     onlyMyRecords: 'Only My Records',
     rememberMe: 'Remember Me',
@@ -1016,6 +1028,10 @@ class AppLocale {
   };
 
   static const Map<String, dynamic> es = {
+    startupLoading: 'Iniciando la aplicación…',
+    startupFailed: 'Primware no pudo completar el inicio.',
+    startupHelp: 'Cierra la aplicación y contacta a soporte con el registro de inicio. Tus datos locales no se han eliminado.',
+    startupLog: 'Registro de inicio:',
     ticketUsingCUFE: 'usando el CUFE:',
     pacResolutionDate: 'de {date}',
     pacResolutionNumber: 'Resolución No. {resolution}',
@@ -1052,7 +1068,7 @@ class AppLocale {
     ticketGrandTotalLabel: 'Grand Total',
     ticketElectronicInvoiceTitle: 'FACTURA ELECTRÓNICA',
     ticketInvoiceAccessKeyConsultation: 'Consulte por la clave de acceso en:',
-    ticketReceiptNumberLabel: 'Recibo',
+    ticketReceiptNumberLabel: 'Número',
     ticketServedByLabel: 'Atendido por',
     ticketIdentificationLabel: 'Cédula',
     ticketItemLabel: 'Ítem',
@@ -1337,6 +1353,8 @@ class AppLocale {
     role: 'Rol',
     reports: 'Reportes',
     upc: 'UPC',
+    closeCashFrom: 'Desde',
+    closeCashUntil: 'Hasta',
     mycloseCashs: 'Mis Cierres de Caja',
     organization: 'Organización',
     selectCompanyRoleOrganization: 'Seleccione una empresa, rol y organización',

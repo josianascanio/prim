@@ -58,7 +58,8 @@ class _OrderNewPageState extends State<OrderNewPage> {
   late final Future<void> Function() _activeOrderSaver;
   String? _resumedTicketId;
   DateTime? _resumedTicketCreatedAt;
-  final CustomSearchFieldController customerFieldController = CustomSearchFieldController(),
+  final CustomSearchFieldController customerFieldController =
+          CustomSearchFieldController(),
       productFieldController = CustomSearchFieldController();
 
   String? createAnchorCustomerTerm;
@@ -103,7 +104,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
   bool isFormValid = false;
   bool _isInvoiceValid = false, hasLocationBPartner = false;
 
-  int? selectedBPartnerID, docNoSequenceID, selectedSalesRepID, bpartnerPriceListID;
+  int? selectedBPartnerID,
+      docNoSequenceID,
+      selectedSalesRepID,
+      bpartnerPriceListID;
   String? selectedDocActionCode, yappyTransactionId, docNoSequenceNumber;
   Map<String, dynamic>? selectedTax;
 
@@ -171,7 +175,11 @@ class _OrderNewPageState extends State<OrderNewPage> {
 
   bool get _hasMeaningfulContent {
     if (invoiceLines.isNotEmpty) return true;
-    return paymentControllers.values.any((controller) => (double.tryParse(controller.text.trim().replaceAll(',', '.')) ?? 0) != 0);
+    return paymentControllers.values.any(
+      (controller) =>
+          (double.tryParse(controller.text.trim().replaceAll(',', '.')) ?? 0) !=
+          0,
+    );
   }
 
   Map<String, dynamic> _heldTicketData() => {
@@ -189,13 +197,23 @@ class _OrderNewPageState extends State<OrderNewPage> {
     'invoiceLines': invoiceLines,
     'selectedCategories': selectedCategories.toList(),
     'selectedTax': selectedTax,
-    'payments': {for (final entry in paymentControllers.entries) entry.key.toString(): entry.value.text},
+    'payments': {
+      for (final entry in paymentControllers.entries)
+        entry.key.toString(): entry.value.text,
+    },
     'paymentDetails': paymentControllers.entries
-        .where((entry) => (double.tryParse(entry.value.text.trim().replaceAll(',', '.')) ?? 0) != 0)
+        .where(
+          (entry) =>
+              (double.tryParse(entry.value.text.trim().replaceAll(',', '.')) ??
+                  0) !=
+              0,
+        )
         .map(
           (entry) => {
             'id': entry.key,
-            'name': _paymentMethod(entry.key)['name'] ?? _paymentMethod(entry.key)['identifier'],
+            'name':
+                _paymentMethod(entry.key)['name'] ??
+                _paymentMethod(entry.key)['identifier'],
             'amount': entry.value.text,
           },
         )
@@ -210,7 +228,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
     if (!_hasMeaningfulContent || isSending) return;
     final now = DateTime.now();
     final ticket = HeldTicket(
-      id: _resumedTicketId ?? '${now.microsecondsSinceEpoch}_${UserData.id ?? 0}',
+      id:
+          _resumedTicketId ??
+          '${now.microsecondsSinceEpoch}_${UserData.id ?? 0}',
       createdAt: _resumedTicketCreatedAt ?? now,
       updatedAt: now,
       data: _heldTicketData(),
@@ -222,7 +242,11 @@ class _OrderNewPageState extends State<OrderNewPage> {
     HeldTicketStore.instance.activeTicketId = null;
     _resetForNewOrder();
     if (showConfirmation) {
-      ToastMessage.show(context: context, message: AppLocale.heldTicketSaved.getString(context), type: ToastType.success);
+      ToastMessage.show(
+        context: context,
+        message: AppLocale.heldTicketSaved.getString(context),
+        type: ToastType.success,
+      );
     }
   }
 
@@ -237,7 +261,12 @@ class _OrderNewPageState extends State<OrderNewPage> {
       invoiceLines.clear();
       selectedCategories.clear();
       bpartnerPriceListID = null;
-      selectedTax = taxOptions.isEmpty ? null : taxOptions.firstWhere((tax) => tax['isdefault'] == true, orElse: () => taxOptions.first);
+      selectedTax = taxOptions.isEmpty
+          ? null
+          : taxOptions.firstWhere(
+              (tax) => tax['isdefault'] == true,
+              orElse: () => taxOptions.first,
+            );
       taxController.text = selectedTax?['name']?.toString() ?? '';
       subtotal = 0;
       iva = 0;
@@ -247,7 +276,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
         controller.clear();
       }
       _lockedPayments.clear();
-      selectedDocActionCode = POS.documentActions.isEmpty ? null : POS.documentActions.first['code'];
+      selectedDocActionCode = POS.documentActions.isEmpty
+          ? null
+          : POS.documentActions.first['code'];
       selectedSalesRepID = UserData.id;
     });
     _validateForm();
@@ -257,7 +288,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
 
   Future<void> _restoreHeldTicket(HeldTicket ticket) async {
     while (mounted &&
-        (isTaxLoading || isSalesRepLoading || isDocActionsLoading || (POSTenderType.isMultiPayment && isPaymentMethodsLoading))) {
+        (isTaxLoading ||
+            isSalesRepLoading ||
+            isDocActionsLoading ||
+            (POSTenderType.isMultiPayment && isPaymentMethodsLoading))) {
       await Future.delayed(const Duration(milliseconds: 50));
     }
     if (!mounted) return;
@@ -271,14 +305,25 @@ class _OrderNewPageState extends State<OrderNewPage> {
       bpartnerPriceListID = data['bpartnerPriceListID'] as int?;
       selectedSalesRepID = data['salesRepID'] as int? ?? UserData.id;
       selectedDocActionCode = data['docActionCode']?.toString();
-      invoiceLines = rawLines is List ? rawLines.whereType<Map>().map((line) => Map<String, dynamic>.from(line)).toList() : [];
+      invoiceLines = rawLines is List
+          ? rawLines
+                .whereType<Map>()
+                .map((line) => Map<String, dynamic>.from(line))
+                .toList()
+          : [];
       selectedCategories = data['selectedCategories'] is List
-          ? (data['selectedCategories'] as List).whereType<num>().map((id) => id.toInt()).toSet()
+          ? (data['selectedCategories'] as List)
+                .whereType<num>()
+                .map((id) => id.toInt())
+                .toSet()
           : <int>{};
       if (data['selectedTax'] is Map) {
         final savedTax = Map<String, dynamic>.from(data['selectedTax'] as Map);
         final savedTaxId = savedTax['id'];
-        selectedTax = taxOptions.firstWhere((tax) => tax['id'] == savedTaxId, orElse: () => savedTax);
+        selectedTax = taxOptions.firstWhere(
+          (tax) => tax['id'] == savedTaxId,
+          orElse: () => savedTax,
+        );
         taxController.text = selectedTax?['name']?.toString() ?? '';
       }
       if (rawPayments is Map) {
@@ -292,7 +337,11 @@ class _OrderNewPageState extends State<OrderNewPage> {
       _lockedPayments
         ..clear()
         ..addAll(
-          data['lockedPayments'] is List ? (data['lockedPayments'] as List).whereType<num>().map((id) => id.toInt()) : const <int>[],
+          data['lockedPayments'] is List
+              ? (data['lockedPayments'] as List).whereType<num>().map(
+                  (id) => id.toInt(),
+                )
+              : const <int>[],
         );
     });
     _recalculateSummary();
@@ -329,18 +378,28 @@ class _OrderNewPageState extends State<OrderNewPage> {
   Future<void> _initialPartner() async {
     final partnerId = POS.templatePartnerID;
     if (partnerId != null) {
-      final cachedPartner = bPartnerOptions.firstWhere((partner) => partner['id'] == partnerId, orElse: () => const <String, dynamic>{});
+      final cachedPartner = bPartnerOptions.firstWhere(
+        (partner) => partner['id'] == partnerId,
+        orElse: () => const <String, dynamic>{},
+      );
       final hasLocation = cachedPartner.isNotEmpty
-          ? cachedPartner['hasLocation'] == true || cachedPartner['C_BPartner_Location_ID'] != null
-          : await fetchBPartnerHasLocation(context: context, partnerId: partnerId);
+          ? cachedPartner['hasLocation'] == true ||
+                cachedPartner['C_BPartner_Location_ID'] != null
+          : await fetchBPartnerHasLocation(
+              context: context,
+              partnerId: partnerId,
+            );
       if (!mounted) return;
 
       final dynamic rawPriceListID = cachedPartner['M_PriceList_ID'];
-      final int? priceListID = rawPriceListID is Map ? rawPriceListID['id'] as int? : rawPriceListID as int?;
+      final int? priceListID = rawPriceListID is Map
+          ? rawPriceListID['id'] as int?
+          : rawPriceListID as int?;
 
       setState(() {
         selectedBPartnerID = partnerId;
-        clienteController.text = cachedPartner['name']?.toString() ?? POS.templatePartnerName ?? '';
+        clienteController.text =
+            cachedPartner['name']?.toString() ?? POS.templatePartnerName ?? '';
         bpartnerPriceListID = priceListID;
         hasLocationBPartner = hasLocation;
       });
@@ -363,7 +422,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
       setState(() {
         paymentMethods = result;
         for (var method in result) {
-          paymentControllers.putIfAbsent(method['id'], () => TextEditingController());
+          paymentControllers.putIfAbsent(
+            method['id'],
+            () => TextEditingController(),
+          );
         }
         isPaymentMethodsLoading = false;
       });
@@ -392,15 +454,22 @@ class _OrderNewPageState extends State<OrderNewPage> {
         }
       }
 
-      final src = await fetchOrderById(orderId: widget.sourceOrderId!, context: context);
+      final src = await fetchOrderById(
+        orderId: widget.sourceOrderId!,
+        context: context,
+      );
       if (src == null) return;
 
       // Prefill cliente
       final bpId = src['bpartner']?['id'] ?? src['C_BPartner_ID']?['id'];
-      final bpName = src['bpartner']?['name'] ?? src['C_BPartner_ID']?['identifier'] ?? '';
+      final bpName =
+          src['bpartner']?['name'] ?? src['C_BPartner_ID']?['identifier'] ?? '';
 
       if (bpId != null) {
-        final hasLocation = await fetchBPartnerHasLocation(context: context, partnerId: bpId);
+        final hasLocation = await fetchBPartnerHasLocation(
+          context: context,
+          partnerId: bpId,
+        );
         setState(() {
           selectedBPartnerID = bpId;
           clienteController.text = bpName.toString();
@@ -413,27 +482,50 @@ class _OrderNewPageState extends State<OrderNewPage> {
       }
 
       // Prefill productos/lineas
-      final List<dynamic> lines = (src['lines'] ?? src['C_OrderLine'] ?? src['orderLines'] ?? []) as List<dynamic>;
+      final List<dynamic> lines =
+          (src['lines'] ?? src['C_OrderLine'] ?? src['orderLines'] ?? [])
+              as List<dynamic>;
 
       final List<Map<String, dynamic>> mapped = [];
       for (final raw in lines) {
         final Map<String, dynamic> line = Map<String, dynamic>.from(raw as Map);
         // Omitir líneas de descuento genérico (qty == -1)
-        final qty = (line['QtyOrdered'] ?? line['QtyEntered'] ?? line['quantity'] ?? 1) as num;
+        final qty =
+            (line['QtyOrdered'] ?? line['QtyEntered'] ?? line['quantity'] ?? 1)
+                as num;
         if (qty.toInt() == -1) continue;
 
-        final name = line['Name'] ?? (line['M_Product_ID']?['identifier']?.toString().split('_').skip(1).join(' ') ?? 'Producto');
-        final price = (line['PriceActual'] ?? line['Price'] ?? line['price'] ?? 0) as num;
+        final name =
+            line['Name'] ??
+            (line['M_Product_ID']?['identifier']
+                    ?.toString()
+                    .split('_')
+                    .skip(1)
+                    .join(' ') ??
+                'Producto');
+        final price =
+            (line['PriceActual'] ?? line['Price'] ?? line['price'] ?? 0) as num;
         final dynamic taxField = line['C_Tax_ID'];
-        final taxId = (taxField is Map) ? taxField['id'] : (taxField ?? selectedTax?['id']);
+        final taxId = (taxField is Map)
+            ? taxField['id']
+            : (taxField ?? selectedTax?['id']);
         final dynamic productField = line['M_Product_ID'];
         final dynamic categoryField = line['M_Product_Category_ID'];
-        final dynamic categoryValue = line['Category'] ?? (categoryField is Map ? categoryField['identifier'] : null);
+        final dynamic categoryValue =
+            line['Category'] ??
+            (categoryField is Map ? categoryField['identifier'] : null);
         // Compute PriceList and Discount
-        final priceList = (line['PriceList'] ?? line['priceList'] ?? line['Price'] ?? line['price'] ?? 0);
+        final priceList =
+            (line['PriceList'] ??
+            line['priceList'] ??
+            line['Price'] ??
+            line['price'] ??
+            0);
         final discount = (line['Discount'] ?? 0);
         mapped.add({
-          'id': (productField is Map) ? productField['id'] : (productField ?? line['id']),
+          'id': (productField is Map)
+              ? productField['id']
+              : (productField ?? line['id']),
           'sku': line['SKU'] ?? line['Value'] ?? '',
           'upc': line['upc'] ?? '',
           'category': categoryValue,
@@ -442,8 +534,12 @@ class _OrderNewPageState extends State<OrderNewPage> {
           'quantity': (qty).toInt(),
           'C_Tax_ID': taxId,
           'Description': line['Description'] ?? '',
-          'PriceList': (priceList is num ? priceList.toDouble() : double.tryParse(priceList.toString()) ?? 0.0),
-          'Discount': (discount is num ? discount.toDouble() : double.tryParse(discount.toString()) ?? 0.0),
+          'PriceList': (priceList is num
+              ? priceList.toDouble()
+              : double.tryParse(priceList.toString()) ?? 0.0),
+          'Discount': (discount is num
+              ? discount.toDouble()
+              : double.tryParse(discount.toString()) ?? 0.0),
         });
       }
 
@@ -455,12 +551,15 @@ class _OrderNewPageState extends State<OrderNewPage> {
       }
 
       // Prefill pagos
-      final List<dynamic> pays = (src['payments'] ?? src['C_POSPayment'] ?? []) as List<dynamic>;
+      final List<dynamic> pays =
+          (src['payments'] ?? src['C_POSPayment'] ?? []) as List<dynamic>;
       if (pays.isNotEmpty && POSTenderType.isMultiPayment) {
         for (final raw in pays) {
           final Map<String, dynamic> p = Map<String, dynamic>.from(raw as Map);
           final dynamic tenderField = p['C_POSTenderType_ID'];
-          final tenderId = (tenderField is Map) ? tenderField['id'] : tenderField;
+          final tenderId = (tenderField is Map)
+              ? tenderField['id']
+              : tenderField;
           final amt = (p['PayAmt'] ?? p['Amount'] ?? 0).toString();
           if (tenderId != null && paymentControllers.containsKey(tenderId)) {
             paymentControllers[tenderId]!.text = amt;
@@ -490,7 +589,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
   void dispose() {
     ProductRepository.instance.removeListener(_onProductRepositoryChanged);
     BPartnerRepository.instance.removeListener(_onBPartnerRepositoryChanged);
-    if (identical(HeldTicketStore.instance.activeOrderSaver, _activeOrderSaver)) {
+    if (identical(
+      HeldTicketStore.instance.activeOrderSaver,
+      _activeOrderSaver,
+    )) {
       HeldTicketStore.instance.activeOrderSaver = null;
       HeldTicketStore.instance.activeTicketId = null;
     }
@@ -502,13 +604,19 @@ class _OrderNewPageState extends State<OrderNewPage> {
   }
 
   Future<void> _onBPartnerRepositoryChanged() async {
-    final partners = await BPartnerRepository.instance.readCached(searchTerm: _bPartnerOptionsSearchTerm);
+    final partners = await BPartnerRepository.instance.readCached(
+      searchTerm: _bPartnerOptionsSearchTerm,
+    );
     if (!mounted) return;
     setState(() {
       bPartnerOptions = partners;
       if (selectedBPartnerID != null) {
-        final selected = partners.firstWhere((item) => item['id'] == selectedBPartnerID, orElse: () => const <String, dynamic>{});
-        if (selected.isNotEmpty) hasLocationBPartner = selected['hasLocation'] == true;
+        final selected = partners.firstWhere(
+          (item) => item['id'] == selectedBPartnerID,
+          orElse: () => const <String, dynamic>{},
+        );
+        if (selected.isNotEmpty)
+          hasLocationBPartner = selected['hasLocation'] == true;
       }
     });
   }
@@ -543,10 +651,14 @@ class _OrderNewPageState extends State<OrderNewPage> {
   double get totalAmount => total;
 
   Map<String, dynamic> _paymentMethod(int methodId) {
-    return paymentMethods.firstWhere((method) => method['id'] == methodId, orElse: () => const <String, dynamic>{});
+    return paymentMethods.firstWhere(
+      (method) => method['id'] == methodId,
+      orElse: () => const <String, dynamic>{},
+    );
   }
 
-  bool _isDiscountMethod(Map<String, dynamic> method) => method['isDiscount'] == true;
+  bool _isDiscountMethod(Map<String, dynamic> method) =>
+      method['isDiscount'] == true;
 
   List<Map<String, dynamic>> get _orderedDiscountMethods => [
     ...paymentMethods.where((method) => method['isRetireDiscount'] == true),
@@ -554,10 +666,19 @@ class _OrderNewPageState extends State<OrderNewPage> {
   ];
 
   double _controllerAmount(int methodId) {
-    return _r2(double.tryParse(paymentControllers[methodId]?.text.trim().replaceAll(',', '.') ?? '') ?? 0.0);
+    return _r2(
+      double.tryParse(
+            paymentControllers[methodId]?.text.trim().replaceAll(',', '.') ??
+                '',
+          ) ??
+          0.0,
+    );
   }
 
-  bool get _hasDiscountConfig => POS.discountChargeID != null && POS.discountTaxID != null && POS.discountTaxRate != null;
+  bool get _hasDiscountConfig =>
+      POS.discountChargeID != null &&
+      POS.discountTaxID != null &&
+      POS.discountTaxRate != null;
 
   Map<int, Map<String, double>> _productTaxGroups() {
     final groups = <int, Map<String, double>>{};
@@ -565,43 +686,74 @@ class _OrderNewPageState extends State<OrderNewPage> {
       final dynamic taxIdValue = line['C_Tax_ID'];
       if (taxIdValue is! num) continue;
       final taxId = taxIdValue.toInt();
-      final tax = taxOptions.firstWhere((item) => item['id'] == taxId, orElse: () => const <String, dynamic>{});
+      final tax = taxOptions.firstWhere(
+        (item) => item['id'] == taxId,
+        orElse: () => const <String, dynamic>{},
+      );
       final dynamic rawRate = tax['rate'];
-      final rate = rawRate is num ? rawRate.toDouble() : double.tryParse('${rawRate ?? 0}') ?? 0.0;
-      final base = _r2(((line['price'] ?? 0) as num) * ((line['quantity'] ?? 1) as num));
-      final group = groups.putIfAbsent(taxId, () => <String, double>{'Base': 0.0, 'Rate': rate});
+      final rate = rawRate is num
+          ? rawRate.toDouble()
+          : double.tryParse('${rawRate ?? 0}') ?? 0.0;
+      final base = _r2(
+        ((line['price'] ?? 0) as num) * ((line['quantity'] ?? 1) as num),
+      );
+      final group = groups.putIfAbsent(
+        taxId,
+        () => <String, double>{'Base': 0.0, 'Rate': rate},
+      );
       group['Base'] = _r2((group['Base'] ?? 0.0) + base);
     }
     return groups;
   }
 
   double _simulatedTotalForDiscountBase(double discountBase) {
-    final groups = _productTaxGroups().map((taxId, group) => MapEntry(taxId, <String, double>{...group}));
+    final groups = _productTaxGroups().map(
+      (taxId, group) => MapEntry(taxId, <String, double>{...group}),
+    );
     final discountTaxId = POS.discountTaxID;
     if (discountTaxId != null) {
-      final group = groups.putIfAbsent(discountTaxId, () => <String, double>{'Base': 0.0, 'Rate': POS.discountTaxRate ?? 0.0});
+      final group = groups.putIfAbsent(
+        discountTaxId,
+        () => <String, double>{'Base': 0.0, 'Rate': POS.discountTaxRate ?? 0.0},
+      );
       group['Base'] = _r2((group['Base'] ?? 0.0) - discountBase);
       group['Rate'] = POS.discountTaxRate ?? group['Rate'] ?? 0.0;
     }
     final tax = _r2(
-      groups.values.map((group) => _r2((group['Base'] ?? 0.0) * (group['Rate'] ?? 0.0) / 100)).fold(0.0, (sum, amount) => sum + amount),
+      groups.values
+          .map(
+            (group) =>
+                _r2((group['Base'] ?? 0.0) * (group['Rate'] ?? 0.0) / 100),
+          )
+          .fold(0.0, (sum, amount) => sum + amount),
     );
     return _r2(subtotal - discountBase + tax);
   }
 
   double _effectiveDiscountForBase(double base, double previousBase) {
-    return _r2(_simulatedTotalForDiscountBase(previousBase) - _simulatedTotalForDiscountBase(previousBase + base));
+    return _r2(
+      _simulatedTotalForDiscountBase(previousBase) -
+          _simulatedTotalForDiscountBase(previousBase + base),
+    );
   }
 
   double _baseDiscountForGross(double gross, double previousBase) {
     if (gross <= 0 || POS.discountTaxRate == null) return 0.0;
-    final approximateCents = (gross / (1 + POS.discountTaxRate! / 100) * 100).floor();
+    final approximateCents = (gross / (1 + POS.discountTaxRate! / 100) * 100)
+        .floor();
     double best = 0.0;
     double bestEffective = 0.0;
-    for (var cents = approximateCents - 10; cents <= approximateCents + 10; cents++) {
+    for (
+      var cents = approximateCents - 10;
+      cents <= approximateCents + 10;
+      cents++
+    ) {
       if (cents < 0) continue;
       final candidate = _r2(cents / 100);
-      final candidateEffective = _effectiveDiscountForBase(candidate, previousBase);
+      final candidateEffective = _effectiveDiscountForBase(
+        candidate,
+        previousBase,
+      );
       if (candidateEffective <= gross && candidateEffective > bestEffective) {
         best = candidate;
         bestEffective = candidateEffective;
@@ -610,7 +762,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
     return best;
   }
 
-  double _normalizedDiscountAmount(double requested, {double previousBase = 0.0}) {
+  double _normalizedDiscountAmount(
+    double requested, {
+    double previousBase = 0.0,
+  }) {
     if (!_hasDiscountConfig || requested <= 0) return 0.0;
     final base = _baseDiscountForGross(requested, previousBase);
     return _effectiveDiscountForBase(base, previousBase);
@@ -642,27 +797,33 @@ class _OrderNewPageState extends State<OrderNewPage> {
     return lines;
   }
 
-  double get totalDiscount =>
-      _r2(_buildDiscountLines().map((line) => (line['EffectiveAmount'] as num).toDouble()).fold(0.0, (sum, amount) => sum + amount));
-
-  double get netTotalAmount {
-    final discountBase = _buildDiscountLines().map((line) => (line['Amount'] as num).toDouble()).fold(0.0, (sum, amount) => sum + amount);
-    return _r2(_simulatedTotalForDiscountBase(discountBase).clamp(0.0, totalAmount));
-  }
-
-  double get listSubtotal => _r2(
-    invoiceLines
-        .map((line) => _r2(((line['PriceList'] ?? line['price'] ?? 0) as num) * ((line['quantity'] ?? 1) as num)))
+  double get totalDiscount => _r2(
+    _buildDiscountLines()
+        .map((line) => (line['EffectiveAmount'] as num).toDouble())
         .fold(0.0, (sum, amount) => sum + amount),
   );
+
+  double get netTotalAmount {
+    final discountBase = _buildDiscountLines()
+        .map((line) => (line['Amount'] as num).toDouble())
+        .fold(0.0, (sum, amount) => sum + amount);
+    return _r2(
+      _simulatedTotalForDiscountBase(discountBase).clamp(0.0, totalAmount),
+    );
+  }
+
+  double get listSubtotal => _r2(subtotal + lineDiscountTotal);
 
   double get lineDiscountTotal => _r2(
     invoiceLines
         .map((line) {
-          final priceList = ((line['PriceList'] ?? line['price'] ?? 0) as num).toDouble();
+          final priceList = ((line['PriceList'] ?? line['price'] ?? 0) as num)
+              .toDouble();
           final priceActual = ((line['price'] ?? 0) as num).toDouble();
           final quantity = ((line['quantity'] ?? 1) as num).toDouble();
-          return _r2(((priceList - priceActual).clamp(0.0, priceList)) * quantity);
+          return _r2(
+            ((priceList - priceActual).clamp(0.0, priceList)) * quantity,
+          );
         })
         .fold(0.0, (sum, amount) => sum + amount),
   );
@@ -677,18 +838,24 @@ class _OrderNewPageState extends State<OrderNewPage> {
                 .map((line) => (line['EffectiveAmount'] as num).toDouble())
                 .fold(0.0, (sum, value) => sum + value),
           );
-          return <String, dynamic>{'Name': method['name'] ?? AppLocale.discount.getString(context), 'Amount': amount};
+          return <String, dynamic>{
+            'Name': method['name'] ?? AppLocale.discount.getString(context),
+            'Amount': amount,
+          };
         })
         .where((item) => (item['Amount'] as double) > 0)
         .toList();
   }
 
-  double get retireDiscountAmount => _normalizedDiscountAmount(_r2(totalAmount * 0.25));
+  double get retireDiscountAmount =>
+      _normalizedDiscountAmount(_r2(totalAmount * 0.25));
 
   void _clampGlobalDiscount(int methodId, String rawValue) {
     final otherDiscounts = _r2(
       paymentMethods
-          .where((method) => _isDiscountMethod(method) && method['id'] != methodId)
+          .where(
+            (method) => _isDiscountMethod(method) && method['id'] != methodId,
+          )
           .map((method) => _controllerAmount(method['id'] as int))
           .fold(0.0, (sum, amount) => sum + amount),
     );
@@ -696,10 +863,14 @@ class _OrderNewPageState extends State<OrderNewPage> {
     final current = _controllerAmount(methodId);
     if (current > maximum) {
       paymentControllers[methodId]?.text = maximum.toStringAsFixed(2);
-      paymentControllers[methodId]?.selection = TextSelection.collapsed(offset: paymentControllers[methodId]!.text.length);
+      paymentControllers[methodId]?.selection = TextSelection.collapsed(
+        offset: paymentControllers[methodId]!.text.length,
+      );
     }
     final decimals = rawValue.replaceAll(',', '.').split('.');
-    if (decimals.length == 2 && decimals.last.length >= 2 && _controllerAmount(methodId) > 0) {
+    if (decimals.length == 2 &&
+        decimals.last.length >= 2 &&
+        _controllerAmount(methodId) > 0) {
       final effective = _r2(
         _buildDiscountLines()
             .where((line) => line['MethodId'] == methodId)
@@ -708,7 +879,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
       );
       if (effective != _controllerAmount(methodId)) {
         paymentControllers[methodId]?.text = effective.toStringAsFixed(2);
-        paymentControllers[methodId]?.selection = TextSelection.collapsed(offset: paymentControllers[methodId]!.text.length);
+        paymentControllers[methodId]?.selection = TextSelection.collapsed(
+          offset: paymentControllers[methodId]!.text.length,
+        );
       }
     }
     _validateForm();
@@ -717,12 +890,15 @@ class _OrderNewPageState extends State<OrderNewPage> {
   Future<bool> _resetPaymentsForProductChange() async {
     final transactionId = yappyTransactionId;
     if (transactionId != null) {
-      final wasCancelled = await cancelYappyTransaction(transactionId: transactionId);
+      final wasCancelled = await cancelYappyTransaction(
+        transactionId: transactionId,
+      );
       if (!wasCancelled) {
         if (mounted) {
           ToastMessage.show(
             context: context,
-            message: 'No se pudo anular el pago Yappy. Los productos no fueron modificados.',
+            message:
+                'No se pudo anular el pago Yappy. Los productos no fueron modificados.',
             type: ToastType.failure,
           );
         }
@@ -747,7 +923,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
     final discount = retireDiscountAmount;
     final otherDiscounts = _r2(
       paymentMethods
-          .where((method) => _isDiscountMethod(method) && method['id'] != methodId)
+          .where(
+            (method) => _isDiscountMethod(method) && method['id'] != methodId,
+          )
           .map((method) => _controllerAmount(method['id'] as int))
           .fold(0.0, (sum, amount) => sum + amount),
     );
@@ -757,17 +935,23 @@ class _OrderNewPageState extends State<OrderNewPage> {
           .map((entry) => _controllerAmount(entry.key))
           .fold(0.0, (sum, amount) => sum + amount),
     );
-    final projectedDiscount = _r2((discount + otherDiscounts).clamp(0.0, totalAmount));
-    final exceedsNetTotal = normalPayments > _r2(totalAmount - projectedDiscount);
+    final projectedDiscount = _r2(
+      (discount + otherDiscounts).clamp(0.0, totalAmount),
+    );
+    final exceedsNetTotal =
+        normalPayments > _r2(totalAmount - projectedDiscount);
 
     if (exceedsNetTotal && yappyTransactionId != null) {
       final transactionId = yappyTransactionId!;
-      final wasCancelled = await cancelYappyTransaction(transactionId: transactionId);
+      final wasCancelled = await cancelYappyTransaction(
+        transactionId: transactionId,
+      );
       if (!wasCancelled) {
         if (mounted) {
           ToastMessage.show(
             context: context,
-            message: 'No se pudo anular el pago Yappy. El descuento no fue aplicado.',
+            message:
+                'No se pudo anular el pago Yappy. El descuento no fue aplicado.',
             type: ToastType.failure,
           );
         }
@@ -787,14 +971,25 @@ class _OrderNewPageState extends State<OrderNewPage> {
             .map((method) => _controllerAmount(method['id'] as int))
             .fold(0.0, (sum, amount) => sum + amount),
       );
-      var globalRemaining = _r2((totalAmount - retireTotal).clamp(0.0, totalAmount));
-      for (final method in paymentMethods.where((method) => method['isGlobalDiscount'] == true)) {
+      var globalRemaining = _r2(
+        (totalAmount - retireTotal).clamp(0.0, totalAmount),
+      );
+      for (final method in paymentMethods.where(
+        (method) => method['isGlobalDiscount'] == true,
+      )) {
         final globalId = method['id'] as int;
         final amount = _controllerAmount(globalId);
         if (amount > globalRemaining) {
-          paymentControllers[globalId]?.text = globalRemaining.toStringAsFixed(2);
+          paymentControllers[globalId]?.text = globalRemaining.toStringAsFixed(
+            2,
+          );
         }
-        globalRemaining = _r2((globalRemaining - _controllerAmount(globalId)).clamp(0.0, globalRemaining));
+        globalRemaining = _r2(
+          (globalRemaining - _controllerAmount(globalId)).clamp(
+            0.0,
+            globalRemaining,
+          ),
+        );
       }
 
       if (exceedsNetTotal) {
@@ -832,10 +1027,17 @@ class _OrderNewPageState extends State<OrderNewPage> {
     final totalCash = _r2(
       paymentControllers.entries
           .where((entry) {
-            final method = paymentMethods.firstWhere((m) => m['id'] == entry.key, orElse: () => {});
+            final method = paymentMethods.firstWhere(
+              (m) => m['id'] == entry.key,
+              orElse: () => {},
+            );
             return method['isCash'] == true;
           })
-          .map((entry) => _r2(double.tryParse((entry.value.text).replaceAll(',', '.')) ?? 0.0))
+          .map(
+            (entry) => _r2(
+              double.tryParse((entry.value.text).replaceAll(',', '.')) ?? 0.0,
+            ),
+          )
           .fold(0.0, (sum, val) => sum + val),
     );
 
@@ -844,14 +1046,24 @@ class _OrderNewPageState extends State<OrderNewPage> {
     final overpay = _r2(totalPayment - amount);
     final hasEnoughPayment = totalPayment >= amount;
     final cashCoversOverpay = overpay <= 0 || totalCash >= overpay;
-    final change = hasEnoughPayment && cashCoversOverpay && overpay > 0 ? overpay : 0.0;
+    final change = hasEnoughPayment && cashCoversOverpay && overpay > 0
+        ? overpay
+        : 0.0;
 
     setState(() {
-      final hasPriceConflict = invoiceLines.any((line) => line['priceSyncState'] == 'changed');
+      final hasPriceConflict = invoiceLines.any(
+        (line) => line['priceSyncState'] == 'changed',
+      );
       if (POS.isPOS && paymentMethods.isNotEmpty) {
-        _isInvoiceValid = clientSelected && products.isNotEmpty && hasEnoughPayment && cashCoversOverpay && !hasPriceConflict;
+        _isInvoiceValid =
+            clientSelected &&
+            products.isNotEmpty &&
+            hasEnoughPayment &&
+            cashCoversOverpay &&
+            !hasPriceConflict;
       } else {
-        _isInvoiceValid = clientSelected && products.isNotEmpty && !hasPriceConflict;
+        _isInvoiceValid =
+            clientSelected && products.isNotEmpty && !hasPriceConflict;
       }
       calculatedChange = change > 0 ? change : 0.0;
     });
@@ -871,18 +1083,25 @@ class _OrderNewPageState extends State<OrderNewPage> {
 
   Future<void> _validateProductPrice(int productID) async {
     try {
-      final serverProduct = await ProductRepository.instance.refreshProduct(productID: productID, partnerPriceListID: bpartnerPriceListID);
+      final serverProduct = await ProductRepository.instance.refreshProduct(
+        productID: productID,
+        partnerPriceListID: bpartnerPriceListID,
+      );
       if (!mounted || serverProduct == null) {
         throw Exception('Product unavailable');
       }
       final serverPrice = _r2(serverProduct['price'] ?? 0);
       final serverListPrice = _r2(serverProduct['priceList'] ?? serverPrice);
       setState(() {
-        for (final line in invoiceLines.where((item) => item['id'] == productID)) {
+        for (final line in invoiceLines.where(
+          (item) => item['id'] == productID,
+        )) {
           final baseline = _r2(line['catalogPriceAtAdd'] ?? line['price'] ?? 0);
           line['serverPrice'] = serverPrice;
           line['serverPriceList'] = serverListPrice;
-          line['priceSyncState'] = baseline == serverPrice ? 'valid' : 'changed';
+          line['priceSyncState'] = baseline == serverPrice
+              ? 'valid'
+              : 'changed';
           if (baseline == serverPrice) {
             line['fromCache'] = false;
             line['QtyAvailable'] = serverProduct['QtyAvailable'];
@@ -892,7 +1111,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        for (final line in invoiceLines.where((item) => item['id'] == productID)) {
+        for (final line in invoiceLines.where(
+          (item) => item['id'] == productID,
+        )) {
           line['priceSyncState'] = 'error';
         }
       });
@@ -903,13 +1124,17 @@ class _OrderNewPageState extends State<OrderNewPage> {
   void _acceptServerPrice(Map<String, dynamic> line) {
     final serverPrice = _r2(line['serverPrice'] ?? line['price'] ?? 0);
     final serverListPrice = _r2(line['serverPriceList'] ?? serverPrice);
-    final manual = line['manualPriceOverride'] == true && (!POS.isPOS || POS.isModifyPrice);
+    final manual =
+        line['manualPriceOverride'] == true &&
+        (!POS.isPOS || POS.isModifyPrice);
     setState(() {
       if (!manual) line['price'] = serverPrice;
       line['PriceList'] = serverListPrice;
       line['priceList'] = serverListPrice;
       line['catalogPriceAtAdd'] = serverPrice;
-      line['Discount'] = serverListPrice > 0 ? _r2(100 * (1 - (_r2(line['price'] ?? 0) / serverListPrice))) : 0.0;
+      line['Discount'] = serverListPrice > 0
+          ? _r2(100 * (1 - (_r2(line['price'] ?? 0) / serverListPrice)))
+          : 0.0;
       line['priceSyncState'] = 'valid';
       line['fromCache'] = false;
     });
@@ -918,7 +1143,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
   }
 
   Future<bool> _ensurePricesValid() async {
-    for (final line in invoiceLines.where((item) => item['priceSyncState'] == 'error').toList()) {
+    for (final line
+        in invoiceLines
+            .where((item) => item['priceSyncState'] == 'error')
+            .toList()) {
       final id = line['id'] as int?;
       if (id != null) _startPriceValidation(line);
     }
@@ -927,17 +1155,32 @@ class _OrderNewPageState extends State<OrderNewPage> {
     }
     if (!mounted) return false;
     if (invoiceLines.any((line) => line['priceSyncState'] == 'changed')) {
-      ToastMessage.show(context: context, message: AppLocale.priceValidationRequired.getString(context), type: ToastType.warning);
+      ToastMessage.show(
+        context: context,
+        message: AppLocale.priceValidationRequired.getString(context),
+        type: ToastType.warning,
+      );
       return false;
     }
-    if (invoiceLines.any((line) => line['priceSyncState'] == 'error' || line['priceSyncState'] == 'pending')) {
-      ToastMessage.show(context: context, message: AppLocale.priceValidationFailed.getString(context), type: ToastType.failure);
+    if (invoiceLines.any(
+      (line) =>
+          line['priceSyncState'] == 'error' ||
+          line['priceSyncState'] == 'pending',
+    )) {
+      ToastMessage.show(
+        context: context,
+        message: AppLocale.priceValidationFailed.getString(context),
+        type: ToastType.failure,
+      );
       return false;
     }
     return true;
   }
 
-  Future<void> _loadBPartner({bool showLoadingIndicator = false, String? searchTerm}) async {
+  Future<void> _loadBPartner({
+    bool showLoadingIndicator = false,
+    String? searchTerm,
+  }) async {
     final effectiveSearchTerm = searchTerm ?? clienteController.text.trim();
     _bPartnerOptionsSearchTerm = effectiveSearchTerm;
     if (showLoadingIndicator) {
@@ -948,7 +1191,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
       });
     }
 
-    final partner = await fetchBPartner(context: context, searchTerm: effectiveSearchTerm);
+    final partner = await fetchBPartner(
+      context: context,
+      searchTerm: effectiveSearchTerm,
+    );
 
     if (!mounted) return;
     setState(() {
@@ -959,7 +1205,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
         createAnchorCustomerTerm = null;
       } else {
         canShowCreateCustomerButton = effectiveSearchTerm.isNotEmpty;
-        createAnchorCustomerTerm = canShowCreateCustomerButton ? effectiveSearchTerm : null;
+        createAnchorCustomerTerm = canShowCreateCustomerButton
+            ? effectiveSearchTerm
+            : null;
       }
     });
     if (mounted && firtsLoad) {
@@ -1011,7 +1259,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
     return matchedIDs;
   }
 
-  Future<void> _loadProduct({bool showLoadingIndicator = false, bool requestFieldFocus = true}) async {
+  Future<void> _loadProduct({
+    bool showLoadingIndicator = false,
+    bool requestFieldFocus = true,
+  }) async {
     if (showLoadingIndicator) {
       setState(() {
         isProductSearchLoading = true;
@@ -1022,7 +1273,8 @@ class _OrderNewPageState extends State<OrderNewPage> {
 
     final searchTerm = productController.text.trim();
     final filtered = searchTerm.isNotEmpty || selectedCategories.isNotEmpty;
-    final matchingCategories = selectedCategories.isEmpty && searchTerm.isNotEmpty
+    final matchingCategories =
+        selectedCategories.isEmpty && searchTerm.isNotEmpty
         ? await _findMatchingCategoryIDs(searchTerm)
         : <int>[];
 
@@ -1077,7 +1329,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
       } else {
         // Si no hay resultados y el usuario escribió algo, encendemos el botón
         canShowCreateProductButton = productController.text.trim().isNotEmpty;
-        createAnchorProductTerm = canShowCreateProductButton ? productController.text.trim() : null;
+        createAnchorProductTerm = canShowCreateProductButton
+            ? productController.text.trim()
+            : null;
       }
     });
 
@@ -1092,7 +1346,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
     }
   }
 
-  Future<List<Map<String, dynamic>>> _searchProductSuggestions(String query) async {
+  Future<List<Map<String, dynamic>>> _searchProductSuggestions(
+    String query,
+  ) async {
     final term = query.trim();
     if (term.isEmpty) return <Map<String, dynamic>>[];
 
@@ -1150,7 +1406,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
       onCategoriesChanged: (categories) {
         if (mounted) {
           setState(() => selectedCategories = categories);
-          unawaited(_loadProduct(showLoadingIndicator: true, requestFieldFocus: false));
+          unawaited(
+            _loadProduct(showLoadingIndicator: true, requestFieldFocus: false),
+          );
         }
       },
     );
@@ -1171,7 +1429,8 @@ class _OrderNewPageState extends State<OrderNewPage> {
               : rawID is int
               ? rawID
               : int.tryParse(rawID?.toString() ?? '');
-          if (productID == null || !selection.quantities.containsKey(productID)) {
+          if (productID == null ||
+              !selection.quantities.containsKey(productID)) {
             continue;
           }
           final quantity = selection.quantities[productID] ?? 0;
@@ -1189,10 +1448,19 @@ class _OrderNewPageState extends State<OrderNewPage> {
           }
           final quantity = selection.quantities[productID] ?? 0;
           if (quantity <= 0) continue;
-          final int? selectedTaxID = (item['C_Tax_ID'] ?? item['tax']?['id'] ?? selectedTax?['id']) as int?;
-          final double priceActual = _r2((item['price'] ?? item['Price'] ?? 0).toDouble());
-          final double priceList = _r2((item['PriceList'] ?? item['priceList'] ?? item['price'] ?? 0).toDouble());
-          final double discount = priceList > 0 ? _r2(100 * (1 - (priceActual / priceList))) : 0.0;
+          final int? selectedTaxID =
+              (item['C_Tax_ID'] ?? item['tax']?['id'] ?? selectedTax?['id'])
+                  as int?;
+          final double priceActual = _r2(
+            (item['price'] ?? item['Price'] ?? 0).toDouble(),
+          );
+          final double priceList = _r2(
+            (item['PriceList'] ?? item['priceList'] ?? item['price'] ?? 0)
+                .toDouble(),
+          );
+          final double discount = priceList > 0
+              ? _r2(100 * (1 - (priceActual / priceList)))
+              : 0.0;
 
           final line = <String, dynamic>{
             ...item,
@@ -1232,7 +1500,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
 
   Future<void> _loadTax() async {
     final tax = await fetchTax();
-    final defaultTax = tax.isNotEmpty ? tax.firstWhere((t) => t['isdefault'] == true, orElse: () => tax.first) : null;
+    final defaultTax = tax.isNotEmpty
+        ? tax.firstWhere((t) => t['isdefault'] == true, orElse: () => tax.first)
+        : null;
     setState(() {
       taxOptions = tax;
       if (defaultTax != null) {
@@ -1257,7 +1527,10 @@ class _OrderNewPageState extends State<OrderNewPage> {
       final lineNet = _r2(price * quantity);
       newSubtotal += lineNet;
 
-      final tax = taxOptions.firstWhere((t) => t['id'] == taxID, orElse: () => {});
+      final tax = taxOptions.firstWhere(
+        (t) => t['id'] == taxID,
+        orElse: () => {},
+      );
       final taxPercent = _r2(double.tryParse('${tax['rate'] ?? '0'}') ?? 0.0);
 
       final lineTax = _r2(lineNet * (taxPercent / 100));
@@ -1274,7 +1547,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
   Widget _buildShimmerField() {
     final bool isDark = Theme.of(context).brightness == Brightness.dark;
     final Color baseColor = isDark ? Colors.grey.shade800 : Colors.grey[300]!;
-    final Color highlightColor = isDark ? Colors.grey.shade700 : Colors.grey[100]!;
+    final Color highlightColor = isDark
+        ? Colors.grey.shade700
+        : Colors.grey[100]!;
 
     return Shimmer.fromColors(
       baseColor: baseColor,
@@ -1283,17 +1558,27 @@ class _OrderNewPageState extends State<OrderNewPage> {
         margin: const EdgeInsets.symmetric(vertical: 8),
         height: 60,
         width: double.infinity,
-        decoration: BoxDecoration(color: isDark ? Colors.black : Colors.white, borderRadius: BorderRadius.circular(8)),
+        decoration: BoxDecoration(
+          color: isDark ? Colors.black : Colors.white,
+          borderRadius: BorderRadius.circular(8),
+        ),
       ),
     );
   }
 
-  Future<void> _showQuantityDialog(Map<String, dynamic> product, {int? index}) async {
+  Future<void> _showQuantityDialog(
+    Map<String, dynamic> product, {
+    int? index,
+  }) async {
     final canModifyPrice = !POS.isPOS || POS.isModifyPrice;
-    int? selectedTaxID = index != null ? (product['C_Tax_ID'] ?? product['tax']?['id']) : (product['tax']?['id'] ?? selectedTax?['id']);
+    int? selectedTaxID = index != null
+        ? (product['C_Tax_ID'] ?? product['tax']?['id'])
+        : (product['tax']?['id'] ?? selectedTax?['id']);
 
     final quantityController = TextEditingController(
-      text: index != null && product['quantity'] != null ? product['quantity'].toString() : "1",
+      text: index != null && product['quantity'] != null
+          ? product['quantity'].toString()
+          : "1",
     );
 
     // --- Funciones Matemáticas sin la función clamp para permitir negativos ---
@@ -1304,31 +1589,51 @@ class _OrderNewPageState extends State<OrderNewPage> {
     }
 
     // Si el precio es mayor al de lista, el descuento dará negativo
-    double calcDiscount(double priceList, double priceActual) => priceList <= 0 ? 0 : (100 * (1 - (priceActual / priceList)));
+    double calcDiscount(double priceList, double priceActual) =>
+        priceList <= 0 ? 0 : (100 * (1 - (priceActual / priceList)));
 
-    double calcPrice(double priceList, double discount) => priceList * (1 - (discount / 100));
+    double calcPrice(double priceList, double discount) =>
+        priceList * (1 - (discount / 100));
 
     final double priceList =
         (index != null
-                ? (product['PriceList'] ?? product['priceList'] ?? product['price'] ?? 0)
-                : (product['PriceList'] ?? product['priceList'] ?? product['price'] ?? 0))
+                ? (product['PriceList'] ??
+                      product['priceList'] ??
+                      product['price'] ??
+                      0)
+                : (product['PriceList'] ??
+                      product['priceList'] ??
+                      product['price'] ??
+                      0))
             .toDouble();
 
     // Valores iniciales
-    double initialPrice = index != null ? (product['price'] ?? product['PriceActual'] ?? 0).toDouble() : (product['price'] ?? 0).toDouble();
+    double initialPrice = index != null
+        ? (product['price'] ?? product['PriceActual'] ?? 0).toDouble()
+        : (product['price'] ?? 0).toDouble();
 
-    double initialDiscount = index != null ? (product['Discount'] ?? 0).toDouble() : calcDiscount(priceList, initialPrice);
+    double initialDiscount = index != null
+        ? (product['Discount'] ?? 0).toDouble()
+        : calcDiscount(priceList, initialPrice);
 
-    final priceController = TextEditingController(text: initialPrice == 0 ? '' : initialPrice.toStringAsFixed(2));
-    final discountController = TextEditingController(text: initialDiscount == 0 ? '' : initialDiscount.toStringAsFixed(2));
+    final priceController = TextEditingController(
+      text: initialPrice == 0 ? '' : initialPrice.toStringAsFixed(2),
+    );
+    final discountController = TextEditingController(
+      text: initialDiscount == 0 ? '' : initialDiscount.toStringAsFixed(2),
+    );
     final descriptionController = TextEditingController(
-      text: index != null && product['Description'] != null ? product['Description'].toString() : '',
+      text: index != null && product['Description'] != null
+          ? product['Description'].toString()
+          : '',
     );
 
     Future<void> onSubmitted(BuildContext dialogContext) async {
       final qty = int.tryParse(quantityController.text) ?? 1;
-      final effectivePrice = double.tryParse(priceController.text.replaceAll(',', '.')) ?? 0.0;
-      final effectiveDiscount = double.tryParse(discountController.text.replaceAll(',', '.')) ?? 0.0;
+      final effectivePrice =
+          double.tryParse(priceController.text.replaceAll(',', '.')) ?? 0.0;
+      final effectiveDiscount =
+          double.tryParse(discountController.text.replaceAll(',', '.')) ?? 0.0;
 
       if (!await _resetPaymentsForProductChange()) {
         return;
@@ -1350,8 +1655,12 @@ class _OrderNewPageState extends State<OrderNewPage> {
           'Discount': r2local(effectiveDiscount),
           'catalogPriceAtAdd': product['catalogPriceAtAdd'] ?? initialPrice,
           'manualPriceOverride':
-              product['manualPriceOverride'] == true || (canModifyPrice && r2local(effectivePrice) != r2local(initialPrice)),
-          'priceSyncState': product['priceSyncState'] ?? (product['fromCache'] == true ? 'pending' : 'valid'),
+              product['manualPriceOverride'] == true ||
+              (canModifyPrice &&
+                  r2local(effectivePrice) != r2local(initialPrice)),
+          'priceSyncState':
+              product['priceSyncState'] ??
+              (product['fromCache'] == true ? 'pending' : 'valid'),
         };
         invoiceLines.insert(index ?? invoiceLines.length, addedLine);
       });
@@ -1379,9 +1688,14 @@ class _OrderNewPageState extends State<OrderNewPage> {
               return AlertDialog(
                 backgroundColor: Theme.of(context).cardColor,
                 insetPadding: const EdgeInsets.all(16.0),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
 
-                title: Text(product['name'] ?? 'Producto', style: Theme.of(context).textTheme.bodyMedium),
+                title: Text(
+                  product['name'] ?? 'Producto',
+                  style: Theme.of(context).textTheme.bodyMedium,
+                ),
 
                 content: SizedBox(
                   width: 500,
@@ -1403,10 +1717,13 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                   icon: const Icon(Icons.remove),
                                   color: ColorTheme.error,
                                   onPressed: () {
-                                    int current = int.tryParse(quantityController.text) ?? 1;
+                                    int current =
+                                        int.tryParse(quantityController.text) ??
+                                        1;
                                     if (current > 1) {
                                       setModalState(() {
-                                        quantityController.text = (current - 1).toString();
+                                        quantityController.text = (current - 1)
+                                            .toString();
                                       });
                                     }
                                   },
@@ -1418,7 +1735,8 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                   controlador: quantityController,
                                   texto: AppLocale.quantity.getString(context),
                                   inputType: TextInputType.number,
-                                  onSubmitted: (_) => onSubmitted(dialogContext),
+                                  onSubmitted: (_) =>
+                                      onSubmitted(dialogContext),
                                   textAlign: TextAlign.center,
                                 ),
                               ),
@@ -1428,9 +1746,12 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                   icon: const Icon(Icons.add),
                                   color: ColorTheme.success,
                                   onPressed: () {
-                                    int current = int.tryParse(quantityController.text) ?? 1;
+                                    int current =
+                                        int.tryParse(quantityController.text) ??
+                                        1;
                                     setModalState(() {
-                                      quantityController.text = (current + 1).toString();
+                                      quantityController.text = (current + 1)
+                                          .toString();
                                     });
                                   },
                                 ),
@@ -1439,34 +1760,57 @@ class _OrderNewPageState extends State<OrderNewPage> {
                           ),
                           const SizedBox(height: CustomSpacer.medium),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
                             decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.primary.withOpacity(0.05),
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.primary.withOpacity(0.05),
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(color: Theme.of(context).colorScheme.primary.withOpacity(0.2)),
+                              border: Border.all(
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.primary.withOpacity(0.2),
+                              ),
                             ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
                                 Row(
                                   children: [
-                                    Icon(Icons.local_offer_outlined, size: 18, color: Theme.of(context).colorScheme.primary),
+                                    Icon(
+                                      Icons.local_offer_outlined,
+                                      size: 18,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
+                                    ),
                                     const SizedBox(width: 8),
                                     Text(
                                       AppLocale.priceList.getString(context),
-                                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                        color: Theme.of(context).colorScheme.primary,
-                                        fontWeight: FontWeight.w600,
-                                      ),
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .bodyMedium
+                                          ?.copyWith(
+                                            color: Theme.of(
+                                              context,
+                                            ).colorScheme.primary,
+                                            fontWeight: FontWeight.w600,
+                                          ),
                                     ),
                                   ],
                                 ),
                                 Text(
                                   '\$${r2local(priceList).toStringAsFixed(2)}',
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                                    color: Theme.of(context).colorScheme.primary,
-                                    fontWeight: FontWeight.bold,
-                                  ),
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        color: Theme.of(
+                                          context,
+                                        ).colorScheme.primary,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                   textAlign: TextAlign.right,
                                 ),
                               ],
@@ -1481,15 +1825,33 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                 child: TextfieldTheme(
                                   controlador: priceController,
                                   readOnly: !canModifyPrice,
-                                  pista: product['price'] == 0 ? product['price'].toString() : null,
+                                  pista: product['price'] == 0
+                                      ? product['price'].toString()
+                                      : null,
                                   texto: AppLocale.price.getString(context),
-                                  inputType: const TextInputType.numberWithOptions(decimal: true, signed: false),
-                                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9\.,]'))],
+                                  inputType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                        signed: false,
+                                      ),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.allow(
+                                      RegExp(r'[0-9\.,]'),
+                                    ),
+                                  ],
                                   onChanged: canModifyPrice
                                       ? (val) {
                                           setModalState(() {
-                                            final p = double.tryParse(val.replaceAll(',', '.')) ?? 0.0;
-                                            discountController.text = calcDiscount(priceList, p).toStringAsFixed(2);
+                                            final p =
+                                                double.tryParse(
+                                                  val.replaceAll(',', '.'),
+                                                ) ??
+                                                0.0;
+                                            discountController.text =
+                                                calcDiscount(
+                                                  priceList,
+                                                  p,
+                                                ).toStringAsFixed(2);
                                           });
                                         }
                                       : null,
@@ -1502,14 +1864,29 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                   controlador: discountController,
                                   readOnly: !canModifyPrice,
                                   texto: '% Desc.',
-                                  inputType: const TextInputType.numberWithOptions(decimal: true, signed: true),
-                                  inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[\-0-9\.,]'))],
+                                  inputType:
+                                      const TextInputType.numberWithOptions(
+                                        decimal: true,
+                                        signed: true,
+                                      ),
+                                  inputFormatters: [
+                                    FilteringTextInputFormatter.allow(
+                                      RegExp(r'[\-0-9\.,]'),
+                                    ),
+                                  ],
                                   onChanged: canModifyPrice
                                       ? (val) {
                                           setModalState(() {
                                             if (val == '-') return;
-                                            final d = double.tryParse(val.replaceAll(',', '.')) ?? 0.0;
-                                            priceController.text = calcPrice(priceList, d).toStringAsFixed(2);
+                                            final d =
+                                                double.tryParse(
+                                                  val.replaceAll(',', '.'),
+                                                ) ??
+                                                0.0;
+                                            priceController.text = calcPrice(
+                                              priceList,
+                                              d,
+                                            ).toStringAsFixed(2);
                                           });
                                         }
                                       : null,
@@ -1519,7 +1896,11 @@ class _OrderNewPageState extends State<OrderNewPage> {
                           ),
 
                           const SizedBox(height: CustomSpacer.small),
-                          Divider(color: Colors.grey.withOpacity(0.3), thickness: 1, height: 24),
+                          Divider(
+                            color: Colors.grey.withOpacity(0.3),
+                            thickness: 1,
+                            height: 24,
+                          ),
 
                           SearchableDropdown<int>(
                             labelText: AppLocale.taxType.getString(context),
@@ -1531,12 +1912,15 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                 selectedTaxID = value;
                               });
                             },
-                            displayItem: (item) => '${item['name']} (${item['rate']}%)',
+                            displayItem: (item) =>
+                                '${item['name']} (${item['rate']}%)',
                           ),
                           const SizedBox(height: CustomSpacer.medium),
                           TextFieldComments(
                             controlador: descriptionController,
-                            texto: AppLocale.descriptionOptional.getString(context),
+                            texto: AppLocale.descriptionOptional.getString(
+                              context,
+                            ),
                             onSubmitted: (_) => onSubmitted(dialogContext),
                           ),
                         ],
@@ -1556,7 +1940,11 @@ class _OrderNewPageState extends State<OrderNewPage> {
                   const SizedBox(width: 10),
                   ElevatedButton(
                     onPressed: () => onSubmitted(dialogContext),
-                    child: Text(index != null ? 'Editar' : AppLocale.add.getString(context)),
+                    child: Text(
+                      index != null
+                          ? 'Editar'
+                          : AppLocale.add.getString(context),
+                    ),
                   ),
                 ],
               );
@@ -1592,7 +1980,11 @@ class _OrderNewPageState extends State<OrderNewPage> {
     );
 
     if (result['success'] != true) {
-      ToastMessage.show(context: context, message: result['message'] ?? 'No se pudo generar el QR', type: ToastType.failure);
+      ToastMessage.show(
+        context: context,
+        message: result['message'] ?? 'No se pudo generar el QR',
+        type: ToastType.failure,
+      );
       setState(() {
         isYappyLoading = false;
       });
@@ -1638,7 +2030,11 @@ class _OrderNewPageState extends State<OrderNewPage> {
                   }
                   closed = true;
                   t.cancel();
-                  ToastMessage.show(context: context, message: 'Pago recibido correctamente', type: ToastType.success);
+                  ToastMessage.show(
+                    context: context,
+                    message: 'Pago recibido correctamente',
+                    type: ToastType.success,
+                  );
                   if (Navigator.of(dialogContext).canPop()) {
                     Navigator.of(dialogContext).pop(true);
                   }
@@ -1652,12 +2048,18 @@ class _OrderNewPageState extends State<OrderNewPage> {
               if (secondsLeft == 0) {
                 closed = true;
                 t.cancel();
-                await cancelYappyTransaction(transactionId: yappyTransactionId!);
+                await cancelYappyTransaction(
+                  transactionId: yappyTransactionId!,
+                );
                 setState(() {
                   yappyTransactionId = null;
                 });
 
-                ToastMessage.show(context: context, message: 'Pago cancelado o tiempo agotado', type: ToastType.failure);
+                ToastMessage.show(
+                  context: context,
+                  message: 'Pago cancelado o tiempo agotado',
+                  type: ToastType.failure,
+                );
                 if (Navigator.of(dialogContext).canPop()) {
                   Navigator.of(dialogContext).pop(false);
                 }
@@ -1680,10 +2082,18 @@ class _OrderNewPageState extends State<OrderNewPage> {
                       Container(
                         padding: const EdgeInsets.all(24),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.only(topLeft: Radius.circular(24), topRight: Radius.circular(24)),
+                          borderRadius: BorderRadius.only(
+                            topLeft: Radius.circular(24),
+                            topRight: Radius.circular(24),
+                          ),
                           color: Colors.white,
                         ),
-                        child: Center(child: Image.asset('assets/img/yappyLogo.png', width: 240)),
+                        child: Center(
+                          child: Image.asset(
+                            'assets/img/yappyLogo.png',
+                            width: 240,
+                          ),
+                        ),
                       ),
                       const SizedBox(height: CustomSpacer.xlarge),
 
@@ -1692,33 +2102,60 @@ class _OrderNewPageState extends State<OrderNewPage> {
                         padding: const EdgeInsets.all(8),
                         width: 280,
                         // height: 280,
-                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), color: Colors.white),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(8),
+                          color: Colors.white,
+                        ),
                         child: Center(
                           child: Column(
                             children: [
-                              QrImageView(data: hash, version: QrVersions.auto, size: 260),
+                              QrImageView(
+                                data: hash,
+                                version: QrVersions.auto,
+                                size: 260,
+                              ),
                               // Contador
-                              Text('Tiempo restante: $mm:$ss', style: Theme.of(context).textTheme.titleMedium),
+                              Text(
+                                'Tiempo restante: $mm:$ss',
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
                               const SizedBox(height: 6),
                               // Id de transacción (pequeño)
-                              Text('Transacción: $yappyTransactionId', style: Theme.of(context).textTheme.labelSmall),
+                              Text(
+                                'Transacción: $yappyTransactionId',
+                                style: Theme.of(context).textTheme.labelSmall,
+                              ),
                               const SizedBox(height: CustomSpacer.medium),
                               TextButton(
-                                style: TextButton.styleFrom(backgroundColor: ColorTheme.error.withOpacity(0.2)),
+                                style: TextButton.styleFrom(
+                                  backgroundColor: ColorTheme.error.withOpacity(
+                                    0.2,
+                                  ),
+                                ),
                                 onPressed: () {
                                   closed = true;
                                   ticker?.cancel();
-                                  cancelYappyTransaction(transactionId: yappyTransactionId!);
+                                  cancelYappyTransaction(
+                                    transactionId: yappyTransactionId!,
+                                  );
                                   setState(() {
                                     yappyTransactionId = null;
                                   });
 
-                                  ToastMessage.show(context: context, message: 'Pago cancelado o tiempo agotado', type: ToastType.failure);
+                                  ToastMessage.show(
+                                    context: context,
+                                    message: 'Pago cancelado o tiempo agotado',
+                                    type: ToastType.failure,
+                                  );
                                   Navigator.of(dialogContext).pop(false);
                                 },
                                 child: Text(
                                   AppLocale.cancel.getString(context),
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: Colors.red, fontWeight: FontWeight.bold),
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(
+                                        color: Colors.red,
+                                        fontWeight: FontWeight.bold,
+                                      ),
                                 ),
                               ),
                             ],
@@ -1728,7 +2165,8 @@ class _OrderNewPageState extends State<OrderNewPage> {
                       const SizedBox(height: CustomSpacer.xlarge),
                       Text(
                         'Escanéalo desde Yappy App o desde Yappy en el App de tu banco',
-                        style: Theme.of(context).textTheme.headlineLarge?.copyWith(color: Colors.white),
+                        style: Theme.of(context).textTheme.headlineLarge
+                            ?.copyWith(color: Colors.white),
                         textAlign: TextAlign.center,
                       ),
                       const SizedBox(height: CustomSpacer.xlarge),
@@ -1765,14 +2203,23 @@ class _OrderNewPageState extends State<OrderNewPage> {
         title: Text(AppLocale.confirmPrintTicket.getString(context)),
         content: Text(AppLocale.printTicketMessage.getString(context)),
         actions: [
-          TextButton(onPressed: () => Navigator.of(context).pop(false), child: Text(AppLocale.no.getString(context))),
-          ElevatedButton(onPressed: () => Navigator.of(context).pop(true), child: Text(AppLocale.yes.getString(context))),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(AppLocale.no.getString(context)),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(AppLocale.yes.getString(context)),
+          ),
         ],
       ),
     );
   }
 
-  Future<void> _createInvoice({required List<Map<String, dynamic>> product, required int bPartner}) async {
+  Future<void> _createInvoice({
+    required List<Map<String, dynamic>> product,
+    required int bPartner,
+  }) async {
     if (isSending || !mounted) return;
 
     setState(() => isSending = true);
@@ -1787,14 +2234,19 @@ class _OrderNewPageState extends State<OrderNewPage> {
     }
   }
 
-  Future<void> _createInvoiceOnce({required List<Map<String, dynamic>> product, required int bPartner}) async {
+  Future<void> _createInvoiceOnce({
+    required List<Map<String, dynamic>> product,
+    required int bPartner,
+  }) async {
     if (!await _ensurePricesValid()) return;
     if (!mounted) return;
     final String actionLabel = (() {
       try {
         final match = POS.documentActions.firstWhere(
           (a) => a['code'] == (selectedDocActionCode ?? ''),
-          orElse: () => POS.documentActions.isNotEmpty ? POS.documentActions.first : const {'name': ''},
+          orElse: () => POS.documentActions.isNotEmpty
+              ? POS.documentActions.first
+              : const {'name': ''},
         );
         return (match['name'] ?? '').toString();
       } catch (_) {
@@ -1813,14 +2265,30 @@ class _OrderNewPageState extends State<OrderNewPage> {
             widget.isRefund
                 ? AppLocale.confirmCompleteCreditNote
                       .getString(context)
-                      .replaceAll('{action}', actionLabel.isEmpty ? AppLocale.process.getString(context) : actionLabel)
+                      .replaceAll(
+                        '{action}',
+                        actionLabel.isEmpty
+                            ? AppLocale.process.getString(context)
+                            : actionLabel,
+                      )
                 : AppLocale.confirmCompleteOrder
                       .getString(context)
-                      .replaceAll('{action}', actionLabel.isEmpty ? AppLocale.process.getString(context) : actionLabel),
+                      .replaceAll(
+                        '{action}',
+                        actionLabel.isEmpty
+                            ? AppLocale.process.getString(context)
+                            : actionLabel,
+                      ),
           ),
           actions: [
-            TextButton(onPressed: () => Navigator.pop(context, false), child: Text(AppLocale.cancel.getString(context))),
-            ElevatedButton(onPressed: () => Navigator.pop(context, true), child: Text(AppLocale.confirm.getString(context))),
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: Text(AppLocale.cancel.getString(context)),
+            ),
+            ElevatedButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: Text(AppLocale.confirm.getString(context)),
+            ),
           ],
         );
       },
@@ -1832,12 +2300,20 @@ class _OrderNewPageState extends State<OrderNewPage> {
       try {
         if (await hasActiveReturnForOrder(orderId: widget.sourceOrderId!)) {
           if (!mounted) return;
-          ToastMessage.show(context: context, message: AppLocale.returnAlreadyExists.getString(context), type: ToastType.warning);
+          ToastMessage.show(
+            context: context,
+            message: AppLocale.returnAlreadyExists.getString(context),
+            type: ToastType.warning,
+          );
           return;
         }
       } catch (_) {
         if (!mounted) return;
-        ToastMessage.show(context: context, message: AppLocale.returnValidationError.getString(context), type: ToastType.failure);
+        ToastMessage.show(
+          context: context,
+          message: AppLocale.returnValidationError.getString(context),
+          type: ToastType.failure,
+        );
         return;
       }
     }
@@ -1845,8 +2321,13 @@ class _OrderNewPageState extends State<OrderNewPage> {
     if (!mounted) return;
     final List<Map<String, dynamic>> invoiceLine = product.map((item) {
       final double price = _r2(item['price'] ?? 0);
-      final double priceList = _r2(item['PriceList'] ?? item['priceList'] ?? item['price'] ?? 0);
-      final double discount = _r2(item['Discount'] ?? (priceList > 0 ? (100 * (1 - (price / priceList))) : 0));
+      final double priceList = _r2(
+        item['PriceList'] ?? item['priceList'] ?? item['price'] ?? 0,
+      );
+      final double discount = _r2(
+        item['Discount'] ??
+            (priceList > 0 ? (100 * (1 - (price / priceList))) : 0),
+      );
       return {
         'M_Product_ID': item['id'],
         'SKU': item['sku'],
@@ -1874,23 +2355,35 @@ class _OrderNewPageState extends State<OrderNewPage> {
           final txt = entry.value.text.trim();
           final originalAmt = double.tryParse(txt.replaceAll(',', '.')) ?? 0.0;
 
-          final method = paymentMethods.firstWhere((m) => m['id'] == entry.key, orElse: () => const <String, dynamic>{});
+          final method = paymentMethods.firstWhere(
+            (m) => m['id'] == entry.key,
+            orElse: () => const <String, dynamic>{},
+          );
 
-          final bool isYappy = (method['name']?.toString().toLowerCase().contains('yappy') == true);
+          final bool isYappy =
+              (method['name']?.toString().toLowerCase().contains('yappy') ==
+              true);
           final bool isCash = (method['isCash'] == true);
 
           // Distribuir el vuelto una sola vez entre los métodos de efectivo.
           double adjustedAmt = _r2(originalAmt);
           if (isCash && remainingChange > 0) {
-            final changeFromThisPayment = adjustedAmt < remainingChange ? adjustedAmt : remainingChange;
+            final changeFromThisPayment = adjustedAmt < remainingChange
+                ? adjustedAmt
+                : remainingChange;
             adjustedAmt = _r2(adjustedAmt - changeFromThisPayment);
             remainingChange = _r2(remainingChange - changeFromThisPayment);
           }
 
-          final Map<String, dynamic> data = {'PayAmt': adjustedAmt, 'C_POSTenderType_ID': entry.key};
+          final Map<String, dynamic> data = {
+            'PayAmt': adjustedAmt,
+            'C_POSTenderType_ID': entry.key,
+          };
 
           // Si es Yappy y hay transacción, incluirla como RoutingNo
-          if (isYappy && yappyTransactionId != null && yappyTransactionId!.isNotEmpty) {
+          if (isYappy &&
+              yappyTransactionId != null &&
+              yappyTransactionId!.isNotEmpty) {
             data['RoutingNo'] = yappyTransactionId;
           }
 
@@ -1919,7 +2412,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
     if (!mounted) return;
     if (result['success'] == true) {
       if (widget.isRefund && widget.sourceOrderId != null) {
-        await HeldTicketStore.instance.deleteRefundsForSourceOrder(widget.sourceOrderId!);
+        await HeldTicketStore.instance.deleteRefundsForSourceOrder(
+          widget.sourceOrderId!,
+        );
         if (!mounted) return;
         _resumedTicketId = null;
         _resumedTicketCreatedAt = null;
@@ -1936,18 +2431,31 @@ class _OrderNewPageState extends State<OrderNewPage> {
           context: context,
           builder: (_) => AlertDialog(
             backgroundColor: Theme.of(context).cardColor,
-            title: Text(AppLocale.change.getString(context), style: Theme.of(context).textTheme.titleMedium),
+            title: Text(
+              AppLocale.change.getString(context),
+              style: Theme.of(context).textTheme.titleMedium,
+            ),
             content: Text(
               '\$${calculatedChange.toStringAsFixed(2)}',
-              style: Theme.of(context).textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.bold),
+              style: Theme.of(
+                context,
+              ).textTheme.headlineLarge?.copyWith(fontWeight: FontWeight.bold),
             ),
-            actions: [TextButton(onPressed: () => Navigator.pop(context), child: Text(AppLocale.close.getString(context)))],
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(AppLocale.close.getString(context)),
+              ),
+            ],
           ),
         );
         if (!mounted) return;
       }
 
-      final Map<String, dynamic>? order = await fetchOrderById(orderId: int.parse(result['Record_ID'].toString()), context: context);
+      final Map<String, dynamic>? order = await fetchOrderById(
+        orderId: int.parse(result['Record_ID'].toString()),
+        context: context,
+      );
 
       if (!mounted) return;
       if (order != null) {
@@ -1956,42 +2464,56 @@ class _OrderNewPageState extends State<OrderNewPage> {
           if (!mounted) return;
           if (confirmPrintTicket == true) {
             try {
-              final ticket = await generatePOSTicketDocument(order, context: context);
-              final pdfBytes = ticket.bytes;
+              final pdfBytes = await generatePOSTicket(order, context: context);
 
               try {
                 final printers = await Printing.listPrinters();
                 final defaultPrinter = printers.firstWhere(
                   (p) => p.isDefault,
-                  orElse: () => printers.isNotEmpty ? printers.first : throw Exception('No hay impresoras disponibles'),
+                  orElse: () => printers.isNotEmpty
+                      ? printers.first
+                      : throw Exception('No hay impresoras disponibles'),
                 );
 
                 await Printing.directPrintPdf(
                   printer: defaultPrinter,
-                  format: ticket.format,
-                  usePrinterSettings: false,
-                  dynamicLayout: false,
+                  usePrinterSettings: true,
+                  dynamicLayout: true,
                   onLayout: (_) => pdfBytes,
                 );
               } catch (e) {
-                await Printing.sharePdf(bytes: pdfBytes, filename: 'Order_${order['DocumentNo']}.pdf');
+                await Printing.sharePdf(
+                  bytes: pdfBytes,
+                  filename: 'Order_${order['DocumentNo']}.pdf',
+                );
               }
             } catch (e) {
               try {
-                final pdfBytes = await generatePOSTicket(order, context: context);
-                await Printing.sharePdf(bytes: pdfBytes, filename: 'Order_${order['DocumentNo']}.pdf');
+                final pdfBytes = await generatePOSTicket(
+                  order,
+                  context: context,
+                );
+                await Printing.sharePdf(
+                  bytes: pdfBytes,
+                  filename: 'Order_${order['DocumentNo']}.pdf',
+                );
               } catch (_) {}
             }
           }
         } else if (!widget.isRefund) {
           //? Mostrar detalle de la orden [NO Es POS]
-          await Navigator.push(context, MaterialPageRoute(builder: (_) => OrderDetailPage(order: order)));
+          await Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => OrderDetailPage(order: order)),
+          );
           if (!mounted) return;
         }
       }
       ToastMessage.show(
         context: context,
-        message: widget.isRefund ? AppLocale.creditNote.getString(context) : AppLocale.newOrder.getString(context),
+        message: widget.isRefund
+            ? AppLocale.creditNote.getString(context)
+            : AppLocale.newOrder.getString(context),
         type: ToastType.success,
       );
 
@@ -2016,7 +2538,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
     } else {
       ToastMessage.show(
         context: context,
-        message: result['message'] ?? AppLocale.errorCompleteOrder.getString(context),
+        message:
+            result['message'] ??
+            AppLocale.errorCompleteOrder.getString(context),
         type: ToastType.failure,
       );
     }
@@ -2029,12 +2553,17 @@ class _OrderNewPageState extends State<OrderNewPage> {
       final price = (line['price'] ?? 0) as num;
       final quantity = (line['quantity'] ?? 1) as num;
       final taxID = line['C_Tax_ID'];
-      final tax = taxOptions.firstWhere((t) => t['id'] == taxID, orElse: () => {});
+      final tax = taxOptions.firstWhere(
+        (t) => t['id'] == taxID,
+        orElse: () => {},
+      );
       final rate = (tax['rate'] ?? 0).toDouble();
       final name = tax['name'] ?? AppLocale.noTax.getString(context);
 
       final taxAmount = price * quantity * (rate / 100);
-      groupedTaxes['$name (${rate.toStringAsFixed(2)}%)'] = (groupedTaxes['$name (${rate.toStringAsFixed(2)}%)'] ?? 0) + taxAmount;
+      groupedTaxes['$name (${rate.toStringAsFixed(2)}%)'] =
+          (groupedTaxes['$name (${rate.toStringAsFixed(2)}%)'] ?? 0) +
+          taxAmount;
     }
 
     groupedTaxes.updateAll((_, amount) => _r2(amount));
@@ -2048,10 +2577,19 @@ class _OrderNewPageState extends State<OrderNewPage> {
 
   @override
   Widget build(BuildContext context) {
-    final bool isMobile = MediaQuery.of(context).size.width < 700 ? true : false;
-    final discountPaymentMethods = !_hasDiscountConfig ? <Map<String, dynamic>>[] : _orderedDiscountMethods;
-    final standardPaymentMethods = paymentMethods.where((method) => !_isDiscountMethod(method)).toList();
-    final orderedPaymentMethods = [...discountPaymentMethods, ...standardPaymentMethods];
+    final bool isMobile = MediaQuery.of(context).size.width < 700
+        ? true
+        : false;
+    final discountPaymentMethods = !_hasDiscountConfig
+        ? <Map<String, dynamic>>[]
+        : _orderedDiscountMethods;
+    final standardPaymentMethods = paymentMethods
+        .where((method) => !_isDiscountMethod(method))
+        .toList();
+    final orderedPaymentMethods = [
+      ...discountPaymentMethods,
+      ...standardPaymentMethods,
+    ];
 
     return WillPopScope(
       onWillPop: () async {
@@ -2067,7 +2605,11 @@ class _OrderNewPageState extends State<OrderNewPage> {
             children: [
               Text(
                 '${AppLocale.user.getString(context)}: ${UserData.name}',
-                style: TextStyle(fontSize: isMobile ? 12 : 14, fontWeight: FontWeight.w400, color: Colors.white70),
+                style: TextStyle(
+                  fontSize: isMobile ? 12 : 14,
+                  fontWeight: FontWeight.w400,
+                  color: Colors.white70,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
               Text(
@@ -2076,12 +2618,17 @@ class _OrderNewPageState extends State<OrderNewPage> {
                     : widget.isRefund
                     ? '${AppLocale.creditNote.getString(context)}${docNoSequenceNumber != null ? ": $docNoSequenceNumber" : ""}'
                     : '${AppLocale.newOrder.getString(context)}${docNoSequenceNumber != null ? ": $docNoSequenceNumber" : ""}',
-                style: TextStyle(fontSize: isMobile ? 16 : 20, fontWeight: FontWeight.bold),
+                style: TextStyle(
+                  fontSize: isMobile ? 16 : 20,
+                  fontWeight: FontWeight.bold,
+                ),
                 overflow: TextOverflow.ellipsis,
               ),
             ],
           ),
-          backgroundColor: widget.isRefund ? Theme.of(context).colorScheme.error : null,
+          backgroundColor: widget.isRefund
+              ? Theme.of(context).colorScheme.error
+              : null,
           actions: [LogoPill()],
         ),
         drawer: MenuDrawer(),
@@ -2120,14 +2667,20 @@ class _OrderNewPageState extends State<OrderNewPage> {
 
                       AnimatedContainer(
                         duration: const Duration(milliseconds: 300),
-                        padding: EdgeInsets.all(selectedBPartnerID == null ? 8.0 : 0.0),
+                        padding: EdgeInsets.all(
+                          selectedBPartnerID == null ? 8.0 : 0.0,
+                        ),
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(
-                            color: selectedBPartnerID == null ? Colors.red.shade400 : Colors.transparent,
+                            color: selectedBPartnerID == null
+                                ? Colors.red.shade400
+                                : Colors.transparent,
                             width: selectedBPartnerID == null ? 1.5 : 0,
                           ),
-                          color: selectedBPartnerID == null ? Colors.red.withOpacity(0.02) : Colors.transparent,
+                          color: selectedBPartnerID == null
+                              ? Colors.red.withOpacity(0.02)
+                              : Colors.transparent,
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -2137,33 +2690,54 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                 Expanded(
                                   child: CustomSearchField(
                                     options: bPartnerOptions,
-                                    labelText: AppLocale.customer.getString(context),
+                                    labelText: AppLocale.customer.getString(
+                                      context,
+                                    ),
                                     searchBy: "TaxID",
                                     controller: clienteController,
-                                    showCreateButtonIfNotFound: canShowCreateCustomerButton,
+                                    showCreateButtonIfNotFound:
+                                        canShowCreateCustomerButton,
                                     createAnchorTerm: createAnchorCustomerTerm,
                                     fieldController: customerFieldController,
-                                    onSubmit: (_) => _loadBPartner(showLoadingIndicator: true),
+                                    onSubmit: (_) => _loadBPartner(
+                                      showLoadingIndicator: true,
+                                    ),
                                     onCreate: (value) async {
-                                      final previousEffectivePriceListID = resolveEffectivePriceListID(
-                                        isPOS: POS.isPOS,
-                                        posPriceListID: POS.priceListID,
-                                        bPartnerPriceListID: bpartnerPriceListID,
-                                      );
-                                      if (!POS.isPOS && selectedBPartnerID != null && invoiceLines.isNotEmpty) {
+                                      final previousEffectivePriceListID =
+                                          resolveEffectivePriceListID(
+                                            isPOS: POS.isPOS,
+                                            posPriceListID: POS.priceListID,
+                                            bPartnerPriceListID:
+                                                bpartnerPriceListID,
+                                          );
+                                      if (!POS.isPOS &&
+                                          selectedBPartnerID != null &&
+                                          invoiceLines.isNotEmpty) {
                                         final confirm = await showDialog<bool>(
                                           context: context,
                                           builder: (ctx) => AlertDialog(
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                            backgroundColor: Theme.of(context).cardColor,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                            ),
+                                            backgroundColor: Theme.of(
+                                              context,
+                                            ).cardColor,
                                             title: const Column(
                                               children: [
-                                                Icon(Icons.warning_amber_rounded, size: 45, color: Colors.orange),
+                                                Icon(
+                                                  Icons.warning_amber_rounded,
+                                                  size: 45,
+                                                  color: Colors.orange,
+                                                ),
                                                 SizedBox(height: 10),
                                                 Text(
                                                   '¿Cambiar cliente?',
                                                   textAlign: TextAlign.center,
-                                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 18,
+                                                  ),
                                                 ),
                                               ],
                                             ),
@@ -2172,19 +2746,31 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                               textAlign: TextAlign.center,
                                               style: TextStyle(fontSize: 16),
                                             ),
-                                            actionsAlignment: MainAxisAlignment.spaceEvenly,
+                                            actionsAlignment:
+                                                MainAxisAlignment.spaceEvenly,
                                             actions: [
                                               TextButton(
-                                                onPressed: () => Navigator.pop(ctx, false),
-                                                child: Text(AppLocale.no.getString(context)),
+                                                onPressed: () =>
+                                                    Navigator.pop(ctx, false),
+                                                child: Text(
+                                                  AppLocale.no.getString(
+                                                    context,
+                                                  ),
+                                                ),
                                               ),
                                               ElevatedButton(
                                                 style: ElevatedButton.styleFrom(
-                                                  backgroundColor: Colors.redAccent,
+                                                  backgroundColor:
+                                                      Colors.redAccent,
                                                   foregroundColor: Colors.white,
                                                 ),
-                                                onPressed: () => Navigator.pop(ctx, true),
-                                                child: Text(AppLocale.yes.getString(context)),
+                                                onPressed: () =>
+                                                    Navigator.pop(ctx, true),
+                                                child: Text(
+                                                  AppLocale.yes.getString(
+                                                    context,
+                                                  ),
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -2200,29 +2786,47 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                       }
                                       final result = await Navigator.push(
                                         context,
-                                        MaterialPageRoute(builder: (_) => BPartnerNewPage(bpartnerName: value)),
+                                        MaterialPageRoute(
+                                          builder: (_) => BPartnerNewPage(
+                                            bpartnerName: value,
+                                          ),
+                                        ),
                                       );
-                                      if (result != null && result?['created'] == true) {
-                                        final dynamic rawPriceListID = result['bpartner']['M_PriceList_ID'];
-                                        final int? newBPartnerPriceListID = rawPriceListID is Map
+                                      if (result != null &&
+                                          result?['created'] == true) {
+                                        final dynamic rawPriceListID =
+                                            result['bpartner']['M_PriceList_ID'];
+                                        final int? newBPartnerPriceListID =
+                                            rawPriceListID is Map
                                             ? rawPriceListID['id'] as int?
                                             : rawPriceListID as int?;
                                         setState(() {
-                                          clienteController.text = result['bpartner']['Name'];
-                                          selectedBPartnerID = result['bpartner']['id'];
-                                          bpartnerPriceListID = newBPartnerPriceListID;
+                                          clienteController.text =
+                                              result['bpartner']['Name'];
+                                          selectedBPartnerID =
+                                              result['bpartner']['id'];
+                                          bpartnerPriceListID =
+                                              newBPartnerPriceListID;
                                           hasLocationBPartner = true;
                                           _validateForm();
                                         });
-                                        _loadBPartner(showLoadingIndicator: true);
-                                        final nextEffectivePriceListID = resolveEffectivePriceListID(
-                                          isPOS: POS.isPOS,
-                                          posPriceListID: POS.priceListID,
-                                          bPartnerPriceListID: newBPartnerPriceListID,
+                                        _loadBPartner(
+                                          showLoadingIndicator: true,
                                         );
-                                        if (!POS.isPOS && previousEffectivePriceListID != nextEffectivePriceListID) {
+                                        final nextEffectivePriceListID =
+                                            resolveEffectivePriceListID(
+                                              isPOS: POS.isPOS,
+                                              posPriceListID: POS.priceListID,
+                                              bPartnerPriceListID:
+                                                  newBPartnerPriceListID,
+                                            );
+                                        if (!POS.isPOS &&
+                                            previousEffectivePriceListID !=
+                                                nextEffectivePriceListID) {
                                           ProductSelectionPopup.clearGlobalCache();
-                                          await _loadProduct(showLoadingIndicator: true);
+                                          await _loadProduct(
+                                            showLoadingIndicator: true,
+                                          );
                                         }
                                       }
                                     },
@@ -2234,47 +2838,79 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                         final confirm = await showDialog<bool>(
                                           context: context,
                                           builder: (ctx) => AlertDialog(
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                            backgroundColor: Theme.of(context).cardColor,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                            ),
+                                            backgroundColor: Theme.of(
+                                              context,
+                                            ).cardColor,
                                             title: Column(
                                               children: [
-                                                Icon(Icons.warning_amber_rounded, size: 45, color: Colors.orange),
+                                                Icon(
+                                                  Icons.warning_amber_rounded,
+                                                  size: 45,
+                                                  color: Colors.orange,
+                                                ),
                                                 SizedBox(height: 10),
                                                 Text(
-                                                  AppLocale.changeClient.getString(context),
+                                                  AppLocale.changeClient
+                                                      .getString(context),
                                                   textAlign: TextAlign.center,
-                                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 18,
+                                                  ),
                                                 ),
                                               ],
                                             ),
                                             content: Text(
-                                              AppLocale.changeClientWarning.getString(context),
+                                              AppLocale.changeClientWarning
+                                                  .getString(context),
                                               textAlign: TextAlign.center,
                                               style: TextStyle(fontSize: 16),
                                             ),
-                                            actionsAlignment: MainAxisAlignment.spaceEvenly,
+                                            actionsAlignment:
+                                                MainAxisAlignment.spaceEvenly,
                                             actions: [
                                               TextButton(
-                                                onPressed: () => Navigator.pop(ctx, false),
-                                                child: Text(AppLocale.no.getString(context)),
+                                                onPressed: () =>
+                                                    Navigator.pop(ctx, false),
+                                                child: Text(
+                                                  AppLocale.no.getString(
+                                                    context,
+                                                  ),
+                                                ),
                                               ),
                                               ElevatedButton(
                                                 style: ElevatedButton.styleFrom(
-                                                  backgroundColor: Colors.redAccent,
+                                                  backgroundColor:
+                                                      Colors.redAccent,
                                                   foregroundColor: Colors.white,
                                                 ),
-                                                onPressed: () => Navigator.pop(ctx, true),
-                                                child: Text(AppLocale.yes.getString(context)),
+                                                onPressed: () =>
+                                                    Navigator.pop(ctx, true),
+                                                child: Text(
+                                                  AppLocale.yes.getString(
+                                                    context,
+                                                  ),
+                                                ),
                                               ),
                                             ],
                                           ),
                                         );
                                         if (confirm != true) {
-                                          final prevCustomer = bPartnerOptions.firstWhere(
-                                            (c) => c['id'] == selectedBPartnerID,
-                                            orElse: () => {'name': ''},
+                                          final prevCustomer = bPartnerOptions
+                                              .firstWhere(
+                                                (c) =>
+                                                    c['id'] ==
+                                                    selectedBPartnerID,
+                                                orElse: () => {'name': ''},
+                                              );
+                                          setState(
+                                            () => clienteController.text =
+                                                prevCustomer['name'],
                                           );
-                                          setState(() => clienteController.text = prevCustomer['name']);
                                           return;
                                         }
                                         if (!await _resetPaymentsForProductChange()) {
@@ -2285,37 +2921,58 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                           _recalculateSummary();
                                         });
                                       }
-                                      final previousEffectivePriceListID = resolveEffectivePriceListID(
-                                        isPOS: POS.isPOS,
-                                        posPriceListID: POS.priceListID,
-                                        bPartnerPriceListID: bpartnerPriceListID,
-                                      );
-                                      final nextBPartnerPriceListID = item['M_PriceList_ID'] as int?;
-                                      final nextEffectivePriceListID = resolveEffectivePriceListID(
-                                        isPOS: POS.isPOS,
-                                        posPriceListID: POS.priceListID,
-                                        bPartnerPriceListID: nextBPartnerPriceListID,
-                                      );
+                                      final previousEffectivePriceListID =
+                                          resolveEffectivePriceListID(
+                                            isPOS: POS.isPOS,
+                                            posPriceListID: POS.priceListID,
+                                            bPartnerPriceListID:
+                                                bpartnerPriceListID,
+                                          );
+                                      final nextBPartnerPriceListID =
+                                          item['M_PriceList_ID'] as int?;
+                                      final nextEffectivePriceListID =
+                                          resolveEffectivePriceListID(
+                                            isPOS: POS.isPOS,
+                                            posPriceListID: POS.priceListID,
+                                            bPartnerPriceListID:
+                                                nextBPartnerPriceListID,
+                                          );
                                       setState(() {
-                                        bpartnerPriceListID = nextBPartnerPriceListID;
+                                        bpartnerPriceListID =
+                                            nextBPartnerPriceListID;
                                         selectedBPartnerID = item['id'];
-                                        hasLocationBPartner = item['C_BPartner_Location_ID'] != null;
+                                        hasLocationBPartner =
+                                            item['C_BPartner_Location_ID'] !=
+                                            null;
                                         _validateForm();
                                       });
-                                      if (!POS.isPOS && previousEffectivePriceListID != nextEffectivePriceListID) {
+                                      if (!POS.isPOS &&
+                                          previousEffectivePriceListID !=
+                                              nextEffectivePriceListID) {
                                         ProductSelectionPopup.clearGlobalCache();
-                                        await _loadProduct(showLoadingIndicator: true);
+                                        await _loadProduct(
+                                          showLoadingIndicator: true,
+                                        );
                                       }
                                     },
                                     itemBuilder: (item) => Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
-                                        Text(item['name'], style: Theme.of(context).textTheme.bodyMedium, overflow: TextOverflow.ellipsis),
+                                        Text(
+                                          item['name'],
+                                          style: Theme.of(
+                                            context,
+                                          ).textTheme.bodyMedium,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
                                         if (item['TaxID'] != null)
                                           Text(
                                             item['TaxID'],
-                                            style: Theme.of(context).textTheme.bodyMedium,
+                                            style: Theme.of(
+                                              context,
+                                            ).textTheme.bodyMedium,
                                             overflow: TextOverflow.ellipsis,
                                           ),
                                       ],
@@ -2328,22 +2985,38 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                 if (selectedBPartnerID != null)
                                   IconButton(
                                     tooltip: 'Quitar cliente',
-                                    icon: const Icon(Icons.cancel, color: Colors.redAccent),
+                                    icon: const Icon(
+                                      Icons.cancel,
+                                      color: Colors.redAccent,
+                                    ),
                                     onPressed: () async {
-                                      if (!POS.isPOS && invoiceLines.isNotEmpty) {
+                                      if (!POS.isPOS &&
+                                          invoiceLines.isNotEmpty) {
                                         final confirm = await showDialog<bool>(
                                           context: context,
                                           builder: (ctx) => AlertDialog(
-                                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                                            backgroundColor: Theme.of(context).cardColor,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(16),
+                                            ),
+                                            backgroundColor: Theme.of(
+                                              context,
+                                            ).cardColor,
                                             title: const Column(
                                               children: [
-                                                Icon(Icons.warning_amber_rounded, size: 45, color: Colors.orange),
+                                                Icon(
+                                                  Icons.warning_amber_rounded,
+                                                  size: 45,
+                                                  color: Colors.orange,
+                                                ),
                                                 SizedBox(height: 10),
                                                 Text(
                                                   '¿Quitar cliente?',
                                                   textAlign: TextAlign.center,
-                                                  style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18),
+                                                  style: TextStyle(
+                                                    fontWeight: FontWeight.bold,
+                                                    fontSize: 18,
+                                                  ),
                                                 ),
                                               ],
                                             ),
@@ -2352,19 +3025,31 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                               textAlign: TextAlign.center,
                                               style: TextStyle(fontSize: 16),
                                             ),
-                                            actionsAlignment: MainAxisAlignment.spaceEvenly,
+                                            actionsAlignment:
+                                                MainAxisAlignment.spaceEvenly,
                                             actions: [
                                               TextButton(
-                                                onPressed: () => Navigator.pop(ctx, false),
-                                                child: Text(AppLocale.no.getString(context)),
+                                                onPressed: () =>
+                                                    Navigator.pop(ctx, false),
+                                                child: Text(
+                                                  AppLocale.no.getString(
+                                                    context,
+                                                  ),
+                                                ),
                                               ),
                                               ElevatedButton(
                                                 style: ElevatedButton.styleFrom(
-                                                  backgroundColor: Colors.redAccent,
+                                                  backgroundColor:
+                                                      Colors.redAccent,
                                                   foregroundColor: Colors.white,
                                                 ),
-                                                onPressed: () => Navigator.pop(ctx, true),
-                                                child: Text(AppLocale.yes.getString(context)),
+                                                onPressed: () =>
+                                                    Navigator.pop(ctx, true),
+                                                child: Text(
+                                                  AppLocale.yes.getString(
+                                                    context,
+                                                  ),
+                                                ),
                                               ),
                                             ],
                                           ),
@@ -2388,49 +3073,81 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                       });
                                       if (!POS.isPOS) {
                                         ProductSelectionPopup.clearGlobalCache();
-                                        await _loadProduct(showLoadingIndicator: true);
+                                        await _loadProduct(
+                                          showLoadingIndicator: true,
+                                        );
                                       }
                                     },
                                   )
                                 else
                                   IconButton(
-                                    tooltip: AppLocale.refresh.getString(context),
+                                    tooltip: AppLocale.refresh.getString(
+                                      context,
+                                    ),
                                     icon: const Icon(Icons.search),
-                                    onPressed: () => _loadBPartner(showLoadingIndicator: true),
+                                    onPressed: () => _loadBPartner(
+                                      showLoadingIndicator: true,
+                                    ),
                                   ),
                               ],
                             ),
 
                             if (selectedBPartnerID == null)
                               Padding(
-                                padding: const EdgeInsets.only(top: 8.0, left: 4.0),
+                                padding: const EdgeInsets.only(
+                                  top: 8.0,
+                                  left: 4.0,
+                                ),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Icon(Icons.warning_amber_rounded, color: Colors.red.shade400, size: 16),
+                                    Icon(
+                                      Icons.warning_amber_rounded,
+                                      color: Colors.red.shade400,
+                                      size: 16,
+                                    ),
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
-                                        AppLocale.selectCustomer.getString(context),
-                                        style: TextStyle(color: Colors.red.shade400, fontSize: 13, fontWeight: FontWeight.bold),
+                                        AppLocale.selectCustomer.getString(
+                                          context,
+                                        ),
+                                        style: TextStyle(
+                                          color: Colors.red.shade400,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
                                   ],
                                 ),
                               ),
 
-                            if (hasLocationBPartner == false && selectedBPartnerID != null)
+                            if (hasLocationBPartner == false &&
+                                selectedBPartnerID != null)
                               Padding(
-                                padding: const EdgeInsets.only(top: 8.0, left: 4.0),
+                                padding: const EdgeInsets.only(
+                                  top: 8.0,
+                                  left: 4.0,
+                                ),
                                 child: Row(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Icon(Icons.warning_amber_rounded, color: Colors.red.shade400, size: 16),
+                                    Icon(
+                                      Icons.warning_amber_rounded,
+                                      color: Colors.red.shade400,
+                                      size: 16,
+                                    ),
                                     const SizedBox(width: 4),
                                     Expanded(
                                       child: Text(
-                                        AppLocale.customerNoAddressError.getString(context),
-                                        style: TextStyle(color: Colors.red.shade400, fontSize: 13, fontWeight: FontWeight.bold),
+                                        AppLocale.customerNoAddressError
+                                            .getString(context),
+                                        style: TextStyle(
+                                          color: Colors.red.shade400,
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.bold,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -2445,25 +3162,40 @@ class _OrderNewPageState extends State<OrderNewPage> {
                       // --- ANIMACIÓN PARA PRODUCTOS ---
                       AnimatedCrossFade(
                         duration: const Duration(milliseconds: 400),
-                        crossFadeState: (selectedBPartnerID == null || hasLocationBPartner == false)
+                        crossFadeState:
+                            (selectedBPartnerID == null ||
+                                hasLocationBPartner == false)
                             ? CrossFadeState.showFirst
                             : CrossFadeState.showSecond,
                         firstChild: Container(
                           width: double.infinity,
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).scaffoldBackgroundColor.withOpacity(0.5),
+                            color: Theme.of(
+                              context,
+                            ).scaffoldBackgroundColor.withOpacity(0.5),
                             borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: Colors.grey.withOpacity(0.3), style: BorderStyle.solid),
+                            border: Border.all(
+                              color: Colors.grey.withOpacity(0.3),
+                              style: BorderStyle.solid,
+                            ),
                           ),
                           child: Column(
                             children: [
-                              Icon(Icons.shopping_cart_outlined, size: 48, color: Colors.grey.withOpacity(0.6)),
+                              Icon(
+                                Icons.shopping_cart_outlined,
+                                size: 48,
+                                color: Colors.grey.withOpacity(0.6),
+                              ),
                               const SizedBox(height: 12),
                               Text(
-                                AppLocale.selectValidCustomerForProducts.getString(context),
+                                AppLocale.selectValidCustomerForProducts
+                                    .getString(context),
                                 textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.grey.shade600, fontSize: 14),
+                                style: TextStyle(
+                                  color: Colors.grey.shade600,
+                                  fontSize: 14,
+                                ),
                               ),
                             ],
                           ),
@@ -2477,72 +3209,134 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                   if (!isProductCategoryLoading)
                                     Column(
                                       mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
                                         Row(
-                                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                          mainAxisAlignment:
+                                              MainAxisAlignment.spaceBetween,
                                           children: [
                                             TextButton.icon(
                                               style: ButtonStyle(
-                                                textStyle: MaterialStateProperty.all(Theme.of(context).textTheme.bodyMedium),
-                                                backgroundColor: MaterialStateProperty.all(Theme.of(context).colorScheme.secondary),
-                                                foregroundColor: MaterialStateProperty.all(Theme.of(context).colorScheme.onSecondary),
+                                                textStyle:
+                                                    MaterialStateProperty.all(
+                                                      Theme.of(
+                                                        context,
+                                                      ).textTheme.bodyMedium,
+                                                    ),
+                                                backgroundColor:
+                                                    MaterialStateProperty.all(
+                                                      Theme.of(
+                                                        context,
+                                                      ).colorScheme.secondary,
+                                                    ),
+                                                foregroundColor:
+                                                    MaterialStateProperty.all(
+                                                      Theme.of(
+                                                        context,
+                                                      ).colorScheme.onSecondary,
+                                                    ),
                                               ),
                                               icon: const Icon(Icons.category),
-                                              label: Text(AppLocale.categories.getString(context)),
+                                              label: Text(
+                                                AppLocale.categories.getString(
+                                                  context,
+                                                ),
+                                              ),
                                               onPressed: () async {
-                                                final result = await showCategoryFilterSheet(
-                                                  context: context,
-                                                  categories: categpryOptions,
-                                                  selectedCategoryIDs: selectedCategories,
-                                                );
-                                                if (!mounted || result == null) {
+                                                final result =
+                                                    await showCategoryFilterSheet(
+                                                      context: context,
+                                                      categories:
+                                                          categpryOptions,
+                                                      selectedCategoryIDs:
+                                                          selectedCategories,
+                                                    );
+                                                if (!mounted ||
+                                                    result == null) {
                                                   return;
                                                 }
-                                                setState(() => selectedCategories = result);
-                                                _loadProduct(showLoadingIndicator: true, requestFieldFocus: false);
+                                                setState(
+                                                  () => selectedCategories =
+                                                      result,
+                                                );
+                                                _loadProduct(
+                                                  showLoadingIndicator: true,
+                                                  requestFieldFocus: false,
+                                                );
                                               },
                                             ),
                                             Material(
-                                              color: Theme.of(context).colorScheme.secondary.withOpacity(0.1),
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .secondary
+                                                  .withOpacity(0.1),
                                               shape: const CircleBorder(),
                                               clipBehavior: Clip.hardEdge,
                                               child: IconButton(
                                                 tooltip: "Selección Múltiple",
-                                                icon: const Icon(Icons.grid_view),
-                                                color: Theme.of(context).colorScheme.secondary,
-                                                splashColor: Theme.of(context).colorScheme.secondary.withOpacity(0.4),
-                                                highlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
-                                                onPressed: _showProductSelectionPopup,
+                                                icon: const Icon(
+                                                  Icons.grid_view,
+                                                ),
+                                                color: Theme.of(
+                                                  context,
+                                                ).colorScheme.secondary,
+                                                splashColor: Theme.of(context)
+                                                    .colorScheme
+                                                    .secondary
+                                                    .withOpacity(0.4),
+                                                highlightColor:
+                                                    Theme.of(context)
+                                                        .colorScheme
+                                                        .secondary
+                                                        .withOpacity(0.2),
+                                                onPressed:
+                                                    _showProductSelectionPopup,
                                               ),
                                             ),
                                           ],
                                         ),
                                         if (selectedCategories.isNotEmpty)
                                           Padding(
-                                            padding: const EdgeInsets.only(top: 8.0),
+                                            padding: const EdgeInsets.only(
+                                              top: 8.0,
+                                            ),
                                             child: Wrap(
                                               spacing: 6,
                                               runSpacing: 6,
-                                              children: selectedCategories.map((catId) {
-                                                final cat = categpryOptions.firstWhere(
-                                                  (c) => c['id'] == catId,
-                                                  orElse: () => <String, dynamic>{},
-                                                );
-                                                final catName = cat.isNotEmpty ? cat['name'] : 'Categoría';
+                                              children: selectedCategories.map((
+                                                catId,
+                                              ) {
+                                                final cat = categpryOptions
+                                                    .firstWhere(
+                                                      (c) => c['id'] == catId,
+                                                      orElse: () =>
+                                                          <String, dynamic>{},
+                                                    );
+                                                final catName = cat.isNotEmpty
+                                                    ? cat['name']
+                                                    : 'Categoría';
                                                 return Chip(
                                                   label: Text(catName),
                                                   onDeleted: () {
                                                     setState(() {
-                                                      selectedCategories.remove(catId);
+                                                      selectedCategories.remove(
+                                                        catId,
+                                                      );
                                                     });
-                                                    _loadProduct(showLoadingIndicator: true, requestFieldFocus: false);
+                                                    _loadProduct(
+                                                      showLoadingIndicator:
+                                                          true,
+                                                      requestFieldFocus: false,
+                                                    );
                                                   },
                                                 );
                                               }).toList(),
                                             ),
                                           ),
-                                        const SizedBox(height: CustomSpacer.medium),
+                                        const SizedBox(
+                                          height: CustomSpacer.medium,
+                                        ),
                                       ],
                                     ),
                                   if (isProductSearchLoading) ...[
@@ -2556,25 +3350,39 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                         child: CustomSearchField(
                                           options: productOptions,
                                           controller: productController,
-                                          labelText: AppLocale.product.getString(context),
+                                          labelText: AppLocale.product
+                                              .getString(context),
                                           searchBy: 'UPC',
                                           searchByText: 'UPC, SKU',
                                           onSearch: _searchProductSuggestions,
-                                          fieldController: productFieldController,
+                                          fieldController:
+                                              productFieldController,
 
                                           // --- CREACION DE PRODUCTOS DESDE BUSQUEDA ---
-                                          showCreateButtonIfNotFound: canShowCreateProductButton,
-                                          createAnchorTerm: createAnchorProductTerm,
+                                          showCreateButtonIfNotFound:
+                                              canShowCreateProductButton,
+                                          createAnchorTerm:
+                                              createAnchorProductTerm,
                                           onCreate: (value) async {
                                             final result = await Navigator.push(
                                               context,
-                                              MaterialPageRoute(builder: (_) => ProductNewPage(productName: value)),
+                                              MaterialPageRoute(
+                                                builder: (_) => ProductNewPage(
+                                                  productName: value,
+                                                ),
+                                              ),
                                             );
-                                            if (result != null && result['created'] == true) {
+                                            if (result != null &&
+                                                result['created'] == true) {
                                               setState(() {
-                                                productController.text = result['product']['name'] ?? result['product']['Name'] ?? value;
+                                                productController.text =
+                                                    result['product']['name'] ??
+                                                    result['product']['Name'] ??
+                                                    value;
                                               });
-                                              _loadProduct(showLoadingIndicator: true);
+                                              _loadProduct(
+                                                showLoadingIndicator: true,
+                                              );
                                             }
                                           },
 
@@ -2584,24 +3392,50 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                 return;
                                               }
                                               final int? selectedTaxID =
-                                                  (item['C_Tax_ID'] ?? item['tax']?['id'] ?? selectedTax?['id']) as int?;
-                                              final double priceActual = _r2((item['price'] ?? item['Price'] ?? 0).toDouble());
-                                              final double priceList = _r2(
-                                                (item['PriceList'] ?? item['priceList'] ?? item['price'] ?? 0).toDouble(),
+                                                  (item['C_Tax_ID'] ??
+                                                          item['tax']?['id'] ??
+                                                          selectedTax?['id'])
+                                                      as int?;
+                                              final double priceActual = _r2(
+                                                (item['price'] ??
+                                                        item['Price'] ??
+                                                        0)
+                                                    .toDouble(),
                                               );
-                                              final double discount = priceList > 0 ? _r2(100 * (1 - (priceActual / priceList))) : 0.0;
-                                              late Map<String, dynamic> addedLine;
+                                              final double priceList = _r2(
+                                                (item['PriceList'] ??
+                                                        item['priceList'] ??
+                                                        item['price'] ??
+                                                        0)
+                                                    .toDouble(),
+                                              );
+                                              final double discount =
+                                                  priceList > 0
+                                                  ? _r2(
+                                                      100 *
+                                                          (1 -
+                                                              (priceActual /
+                                                                  priceList)),
+                                                    )
+                                                  : 0.0;
+                                              late Map<String, dynamic>
+                                              addedLine;
                                               setState(() {
                                                 addedLine = <String, dynamic>{
                                                   ...item,
                                                   'quantity': 1,
                                                   'price': priceActual,
                                                   'C_Tax_ID': selectedTaxID,
-                                                  'Description': item['Description'] ?? '',
+                                                  'Description':
+                                                      item['Description'] ?? '',
                                                   'PriceList': priceList,
                                                   'Discount': discount,
-                                                  'catalogPriceAtAdd': priceActual,
-                                                  'priceSyncState': item['fromCache'] == true ? 'pending' : 'valid',
+                                                  'catalogPriceAtAdd':
+                                                      priceActual,
+                                                  'priceSyncState':
+                                                      item['fromCache'] == true
+                                                      ? 'pending'
+                                                      : 'valid',
                                                 };
                                                 invoiceLines.add(addedLine);
                                               });
@@ -2609,55 +3443,86 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                               _recalculateSummary();
                                               productController.clear();
                                               _validateForm();
-                                              WidgetsBinding.instance.addPostFrameCallback((_) {
-                                                if (mounted) {
-                                                  productFieldController.requestFocus();
-                                                }
-                                              });
+                                              WidgetsBinding.instance
+                                                  .addPostFrameCallback((_) {
+                                                    if (mounted) {
+                                                      productFieldController
+                                                          .requestFocus();
+                                                    }
+                                                  });
                                             } else {
                                               _showQuantityDialog(item);
                                             }
                                           },
-                                          onSubmit: (_) => _loadProduct(showLoadingIndicator: true),
+                                          onSubmit: (_) => _loadProduct(
+                                            showLoadingIndicator: true,
+                                          ),
                                           itemBuilder: (item) => Row(
-                                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                            mainAxisAlignment:
+                                                MainAxisAlignment.spaceBetween,
                                             children: [
                                               Expanded(
                                                 child: Column(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
                                                       '${item['name'] ?? ''}',
-                                                      overflow: TextOverflow.ellipsis,
-                                                      style: Theme.of(context).textTheme.bodySmall,
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: Theme.of(
+                                                        context,
+                                                      ).textTheme.bodySmall,
                                                     ),
                                                     if (item['value'] != null)
                                                       Text(
                                                         'Cod: ${item['value'] ?? ''}',
                                                         maxLines: 2,
-                                                        style: Theme.of(context).textTheme.bodySmall,
-                                                        overflow: TextOverflow.ellipsis,
+                                                        style: Theme.of(
+                                                          context,
+                                                        ).textTheme.bodySmall,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
                                                       ),
                                                     if (POS.isPOS)
                                                       Row(
                                                         children: [
-                                                          if (item['stockLoading'] == true)
+                                                          if (item['stockLoading'] ==
+                                                              true)
                                                             const Padding(
-                                                              padding: EdgeInsets.only(right: 5),
+                                                              padding:
+                                                                  EdgeInsets.only(
+                                                                    right: 5,
+                                                                  ),
                                                               child: SizedBox(
                                                                 width: 12,
                                                                 height: 12,
-                                                                child: CircularProgressIndicator(strokeWidth: 2),
+                                                                child:
+                                                                    CircularProgressIndicator(
+                                                                      strokeWidth:
+                                                                          2,
+                                                                    ),
                                                               ),
                                                             ),
                                                           Text(
-                                                            item['QtyAvailable'] != null
+                                                            item['QtyAvailable'] !=
+                                                                    null
                                                                 ? '${AppLocale.exist.getString(context)}: ${item['QtyAvailable']}'
-                                                                : AppLocale.updatingStock.getString(context),
-                                                            style: Theme.of(
-                                                              context,
-                                                            ).textTheme.bodySmall?.copyWith(fontStyle: FontStyle.italic),
+                                                                : AppLocale
+                                                                      .updatingStock
+                                                                      .getString(
+                                                                        context,
+                                                                      ),
+                                                            style: Theme.of(context)
+                                                                .textTheme
+                                                                .bodySmall
+                                                                ?.copyWith(
+                                                                  fontStyle:
+                                                                      FontStyle
+                                                                          .italic,
+                                                                ),
                                                           ),
                                                         ],
                                                       ),
@@ -2666,7 +3531,13 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                               ),
                                               Text(
                                                 '\$${item['price'] ?? '0.00'}',
-                                                style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium
+                                                    ?.copyWith(
+                                                      fontWeight:
+                                                          FontWeight.bold,
+                                                    ),
                                               ),
                                             ],
                                           ),
@@ -2674,63 +3545,125 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                       ),
                                       const SizedBox(width: CustomSpacer.small),
                                       Material(
-                                        color: Theme.of(context).colorScheme.secondary.withOpacity(0.1),
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .secondary
+                                            .withOpacity(0.1),
                                         shape: const CircleBorder(),
                                         clipBehavior: Clip.hardEdge,
                                         child: IconButton(
-                                          tooltip: AppLocale.refresh.getString(context),
+                                          tooltip: AppLocale.refresh.getString(
+                                            context,
+                                          ),
                                           icon: const Icon(Icons.search),
-                                          color: Theme.of(context).colorScheme.secondary,
-                                          splashColor: Theme.of(context).colorScheme.secondary.withOpacity(0.4),
-                                          highlightColor: Theme.of(context).colorScheme.secondary.withOpacity(0.2),
-                                          onPressed: () => _loadProduct(showLoadingIndicator: true),
+                                          color: Theme.of(
+                                            context,
+                                          ).colorScheme.secondary,
+                                          splashColor: Theme.of(context)
+                                              .colorScheme
+                                              .secondary
+                                              .withOpacity(0.4),
+                                          highlightColor: Theme.of(context)
+                                              .colorScheme
+                                              .secondary
+                                              .withOpacity(0.2),
+                                          onPressed: () => _loadProduct(
+                                            showLoadingIndicator: true,
+                                          ),
                                         ),
                                       ),
                                     ],
                                   ),
                                   if (invoiceLines.isNotEmpty) ...[
                                     const SizedBox(height: CustomSpacer.large),
-                                    Text(AppLocale.productSummary.getString(context), style: Theme.of(context).textTheme.titleLarge),
+                                    Text(
+                                      AppLocale.productSummary.getString(
+                                        context,
+                                      ),
+                                      style: Theme.of(
+                                        context,
+                                      ).textTheme.titleLarge,
+                                    ),
                                     const SizedBox(height: CustomSpacer.medium),
                                     Wrap(
                                       spacing: 8,
                                       runSpacing: 8,
-                                      children: invoiceLines.asMap().entries.map((entry) {
+                                      children: invoiceLines.asMap().entries.map((
+                                        entry,
+                                      ) {
                                         final index = entry.key;
                                         final line = entry.value;
-                                        final tax = taxOptions.firstWhere((t) => t['id'] == line['C_Tax_ID'], orElse: () => {});
-                                        final taxRate = tax['rate'] != null ? '${tax['rate']}%' : AppLocale.noTax.getString(context);
-                                        final priceChanged = line['priceSyncState'] == 'changed';
+                                        final tax = taxOptions.firstWhere(
+                                          (t) => t['id'] == line['C_Tax_ID'],
+                                          orElse: () => {},
+                                        );
+                                        final taxRate = tax['rate'] != null
+                                            ? '${tax['rate']}%'
+                                            : AppLocale.noTax.getString(
+                                                context,
+                                              );
+                                        final lineQty =
+                                            (line['quantity'] ?? 1) as num;
+                                        final linePrice = _r2(
+                                          (line['price'] ?? 0) as num,
+                                        );
+                                        final lineSubtotal = _r2(
+                                          lineQty * linePrice,
+                                        );
+                                        final priceChanged =
+                                            line['priceSyncState'] == 'changed';
                                         return Column(
                                           mainAxisSize: MainAxisSize.min,
-                                          crossAxisAlignment: CrossAxisAlignment.start,
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
                                           children: [
                                             if (priceChanged)
                                               Container(
-                                                margin: const EdgeInsets.only(bottom: 4),
-                                                padding: const EdgeInsets.only(left: 10),
+                                                margin: const EdgeInsets.only(
+                                                  bottom: 4,
+                                                ),
+                                                padding: const EdgeInsets.only(
+                                                  left: 10,
+                                                ),
                                                 decoration: BoxDecoration(
-                                                  color: Theme.of(context).colorScheme.errorContainer,
-                                                  borderRadius: BorderRadius.circular(10),
+                                                  color: Theme.of(
+                                                    context,
+                                                  ).colorScheme.errorContainer,
+                                                  borderRadius:
+                                                      BorderRadius.circular(10),
                                                 ),
                                                 child: Row(
-                                                  mainAxisSize: MainAxisSize.min,
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
                                                   children: [
                                                     Flexible(
                                                       child: Text(
                                                         '${AppLocale.serverPriceChanged.getString(context)}: \$${_r2(line['serverPrice'] ?? 0).toStringAsFixed(2)}',
                                                         style: TextStyle(
-                                                          color: Theme.of(context).colorScheme.onErrorContainer,
+                                                          color: Theme.of(context)
+                                                              .colorScheme
+                                                              .onErrorContainer,
                                                           fontSize: 12,
-                                                          fontWeight: FontWeight.w700,
+                                                          fontWeight:
+                                                              FontWeight.w700,
                                                         ),
                                                       ),
                                                     ),
                                                     IconButton(
-                                                      tooltip: AppLocale.updatePrice.getString(context),
-                                                      onPressed: () => _acceptServerPrice(line),
-                                                      icon: const Icon(Icons.refresh, size: 18),
-                                                      color: Theme.of(context).colorScheme.onErrorContainer,
+                                                      tooltip: AppLocale
+                                                          .updatePrice
+                                                          .getString(context),
+                                                      onPressed: () =>
+                                                          _acceptServerPrice(
+                                                            line,
+                                                          ),
+                                                      icon: const Icon(
+                                                        Icons.refresh,
+                                                        size: 18,
+                                                      ),
+                                                      color: Theme.of(context)
+                                                          .colorScheme
+                                                          .onErrorContainer,
                                                     ),
                                                   ],
                                                 ),
@@ -2738,29 +3671,63 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                             Tooltip(
                                               message: line['name'],
                                               child: InputChip(
-                                                onPressed: () => _showQuantityDialog(line, index: index),
-                                                deleteIcon: const Icon(Icons.close),
-                                                onDeleted: () => _deleteLine(index),
-                                                deleteIconColor: ColorTheme.error,
-                                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                                onPressed: () =>
+                                                    _showQuantityDialog(
+                                                      line,
+                                                      index: index,
+                                                    ),
+                                                deleteIcon: const Icon(
+                                                  Icons.close,
+                                                ),
+                                                onDeleted: () =>
+                                                    _deleteLine(index),
+                                                deleteIconColor:
+                                                    ColorTheme.error,
+                                                padding:
+                                                    const EdgeInsets.symmetric(
+                                                      horizontal: 8,
+                                                      vertical: 4,
+                                                    ),
                                                 label: Column(
-                                                  mainAxisSize: MainAxisSize.min,
-                                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                                  mainAxisSize:
+                                                      MainAxisSize.min,
+                                                  crossAxisAlignment:
+                                                      CrossAxisAlignment.start,
                                                   children: [
                                                     Text(
                                                       line['name'],
-                                                      overflow: TextOverflow.ellipsis,
-                                                      style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold),
+                                                      overflow:
+                                                          TextOverflow.ellipsis,
+                                                      style: Theme.of(context)
+                                                          .textTheme
+                                                          .bodySmall
+                                                          ?.copyWith(
+                                                            fontWeight:
+                                                                FontWeight.bold,
+                                                          ),
                                                     ),
-                                                    if (line['Description'] != null && line['Description'].toString().isNotEmpty)
-                                                      Text('${line['Description']}', style: Theme.of(context).textTheme.labelSmall),
+                                                    if (line['Description'] !=
+                                                            null &&
+                                                        line['Description']
+                                                            .toString()
+                                                            .isNotEmpty)
+                                                      Text(
+                                                        '${line['Description']}',
+                                                        style: Theme.of(
+                                                          context,
+                                                        ).textTheme.labelSmall,
+                                                      ),
                                                     Text(
-                                                      '${line['quantity']} x \$${line['price']} + $taxRate',
-                                                      style: Theme.of(context).textTheme.bodySmall,
+                                                      '$lineQty x \$${linePrice.toStringAsFixed(2)} = \$${lineSubtotal.toStringAsFixed(2)} + $taxRate',
+                                                      style: Theme.of(
+                                                        context,
+                                                      ).textTheme.bodySmall,
                                                     ),
                                                   ],
                                                 ),
-                                                backgroundColor: Theme.of(context).cardColor,
+                                                backgroundColor: Theme.of(
+                                                  context,
+                                                ).cardColor,
                                               ),
                                             ),
                                           ],
@@ -2789,43 +3756,76 @@ class _OrderNewPageState extends State<OrderNewPage> {
                             else ...[
                               ...orderedPaymentMethods.map((method) {
                                 final isFirstDiscount =
-                                    discountPaymentMethods.isNotEmpty && method['id'] == discountPaymentMethods.first['id'];
+                                    discountPaymentMethods.isNotEmpty &&
+                                    method['id'] ==
+                                        discountPaymentMethods.first['id'];
                                 final isFirstStandard =
-                                    standardPaymentMethods.isNotEmpty && method['id'] == standardPaymentMethods.first['id'];
+                                    standardPaymentMethods.isNotEmpty &&
+                                    method['id'] ==
+                                        standardPaymentMethods.first['id'];
 
                                 return Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     if (isFirstDiscount) ...[
-                                      Text(AppLocale.discounts.getString(context), style: Theme.of(context).textTheme.titleMedium),
+                                      Text(
+                                        AppLocale.discounts.getString(context),
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleMedium,
+                                      ),
                                       const SizedBox(height: 6),
                                     ],
                                     if (isFirstStandard) ...[
-                                      if (discountPaymentMethods.isNotEmpty) const SizedBox(height: CustomSpacer.medium),
+                                      if (discountPaymentMethods.isNotEmpty)
+                                        const SizedBox(
+                                          height: CustomSpacer.medium,
+                                        ),
                                       Text(
-                                        (widget.isRefund ? AppLocale.refundMethods : AppLocale.paymentMethods).getString(context),
-                                        style: Theme.of(context).textTheme.titleMedium,
+                                        (widget.isRefund
+                                                ? AppLocale.refundMethods
+                                                : AppLocale.paymentMethods)
+                                            .getString(context),
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.titleMedium,
                                       ),
                                       const SizedBox(height: 6),
                                     ],
                                     Padding(
-                                      padding: const EdgeInsets.symmetric(vertical: 6),
+                                      padding: const EdgeInsets.symmetric(
+                                        vertical: 6,
+                                      ),
                                       child: Column(
                                         mainAxisSize: MainAxisSize.min,
-                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Row(
                                             children: [
                                               Expanded(
                                                 child: TextfieldTheme(
-                                                  controlador: paymentControllers[method['id']],
+                                                  controlador:
+                                                      paymentControllers[method['id']],
                                                   texto: method['name'],
-                                                  inputType: TextInputType.number,
-                                                  inputFormatters: [NumericTextFormatterWithDecimal()],
-                                                  readOnly: method['isRetireDiscount'] == true || _lockedPayments.contains(method['id']),
+                                                  inputType:
+                                                      TextInputType.number,
+                                                  inputFormatters: [
+                                                    NumericTextFormatterWithDecimal(),
+                                                  ],
+                                                  readOnly:
+                                                      method['isRetireDiscount'] ==
+                                                          true ||
+                                                      _lockedPayments.contains(
+                                                        method['id'],
+                                                      ),
                                                   onChanged: (value) {
-                                                    if (method['isGlobalDiscount'] == true) {
-                                                      _clampGlobalDiscount(method['id'], value);
+                                                    if (method['isGlobalDiscount'] ==
+                                                        true) {
+                                                      _clampGlobalDiscount(
+                                                        method['id'],
+                                                        value,
+                                                      );
                                                     } else {
                                                       _validateForm();
                                                     }
@@ -2833,34 +3833,76 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                 ),
                                               ),
                                               const SizedBox(width: 8),
-                                              if (method['isRetireDiscount'] == true)
+                                              if (method['isRetireDiscount'] ==
+                                                  true)
                                                 IconButton(
-                                                  icon: const Icon(Icons.percent_rounded),
-                                                  tooltip: 'Aplicar descuento 25%',
-                                                  onPressed: () => _applyRetireDiscount(method['id']),
+                                                  icon: const Icon(
+                                                    Icons.percent_rounded,
+                                                  ),
+                                                  tooltip:
+                                                      'Aplicar descuento 25%',
+                                                  onPressed: () =>
+                                                      _applyRetireDiscount(
+                                                        method['id'],
+                                                      ),
                                                 )
-                                              else if (!_isDiscountMethod(method))
+                                              else if (!_isDiscountMethod(
+                                                method,
+                                              ))
                                                 IconButton(
-                                                  icon: const Icon(Icons.attach_money_rounded),
-                                                  tooltip: 'Llenar con el máximo disponible',
+                                                  icon: const Icon(
+                                                    Icons.attach_money_rounded,
+                                                  ),
+                                                  tooltip:
+                                                      'Llenar con el máximo disponible',
                                                   onPressed: () {
-                                                    final currentSum = paymentControllers.entries
+                                                    final currentSum = paymentControllers
+                                                        .entries
                                                         .where(
                                                           (entry) =>
-                                                              entry.key != method['id'] && !_isDiscountMethod(_paymentMethod(entry.key)),
+                                                              entry.key !=
+                                                                  method['id'] &&
+                                                              !_isDiscountMethod(
+                                                                _paymentMethod(
+                                                                  entry.key,
+                                                                ),
+                                                              ),
                                                         )
-                                                        .map((entry) => _controllerAmount(entry.key))
-                                                        .fold(0.0, (a, b) => a + b);
+                                                        .map(
+                                                          (entry) =>
+                                                              _controllerAmount(
+                                                                entry.key,
+                                                              ),
+                                                        )
+                                                        .fold(
+                                                          0.0,
+                                                          (a, b) => a + b,
+                                                        );
 
-                                                    final remaining = _r2((netTotalAmount - currentSum).clamp(0.0, netTotalAmount));
-                                                    paymentControllers[method['id']]?.text = remaining.toStringAsFixed(2);
+                                                    final remaining = _r2(
+                                                      (netTotalAmount -
+                                                              currentSum)
+                                                          .clamp(
+                                                            0.0,
+                                                            netTotalAmount,
+                                                          ),
+                                                    );
+                                                    paymentControllers[method['id']]
+                                                        ?.text = remaining
+                                                        .toStringAsFixed(2);
                                                     _validateForm();
                                                   },
                                                 ),
                                               if (_isDiscountMethod(method) &&
                                                   _r2(
                                                         double.tryParse(
-                                                              paymentControllers[method['id']]?.text.replaceAll(',', '.') ?? '0',
+                                                              paymentControllers[method['id']]
+                                                                      ?.text
+                                                                      .replaceAll(
+                                                                        ',',
+                                                                        '.',
+                                                                      ) ??
+                                                                  '0',
                                                             ) ??
                                                             0.0,
                                                       ) >
@@ -2868,58 +3910,132 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                 IconButton(
                                                   icon: const Icon(Icons.close),
                                                   color: ColorTheme.error,
-                                                  tooltip: AppLocale.removeDiscount.getString(context),
-                                                  onPressed: () => _clearRetireDiscount(method['id']),
+                                                  tooltip: AppLocale
+                                                      .removeDiscount
+                                                      .getString(context),
+                                                  onPressed: () =>
+                                                      _clearRetireDiscount(
+                                                        method['id'],
+                                                      ),
                                                 ),
-                                              if (method['name'].toString().toLowerCase().contains('yappy') &&
+                                              if (method['name']
+                                                      .toString()
+                                                      .toLowerCase()
+                                                      .contains('yappy') &&
                                                   isYappyConfigAvailable &&
-                                                  paymentControllers[method['id']]?.text != null &&
-                                                  (double.tryParse(paymentControllers[method['id']]?.text ?? '0') ?? 0) > 0 &&
+                                                  paymentControllers[method['id']]
+                                                          ?.text !=
+                                                      null &&
+                                                  (double.tryParse(
+                                                            paymentControllers[method['id']]
+                                                                    ?.text ??
+                                                                '0',
+                                                          ) ??
+                                                          0) >
+                                                      0 &&
                                                   yappyTransactionId == null)
                                                 isYappyLoading
-                                                    ? SizedBox(width: 24, height: 24, child: CircularProgressIndicator())
+                                                    ? SizedBox(
+                                                        width: 24,
+                                                        height: 24,
+                                                        child:
+                                                            CircularProgressIndicator(),
+                                                      )
                                                     : IconButton(
-                                                        icon: const Icon(Icons.qr_code),
-                                                        tooltip: 'Mostrar código QR',
+                                                        icon: const Icon(
+                                                          Icons.qr_code,
+                                                        ),
+                                                        tooltip:
+                                                            'Mostrar código QR',
                                                         onPressed: () {
                                                           _showYappyQRDialog(
                                                             subTotal: double.parse(
-                                                              paymentControllers[method['id']]?.text.toString() ?? '0',
+                                                              paymentControllers[method['id']]
+                                                                      ?.text
+                                                                      .toString() ??
+                                                                  '0',
                                                             ),
                                                             totalTax: 0,
-                                                            total: double.parse(paymentControllers[method['id']]?.text.toString() ?? '0'),
-                                                            methodId: method['id'],
+                                                            total: double.parse(
+                                                              paymentControllers[method['id']]
+                                                                      ?.text
+                                                                      .toString() ??
+                                                                  '0',
+                                                            ),
+                                                            methodId:
+                                                                method['id'],
                                                           );
                                                         },
                                                       ),
                                               if (yappyTransactionId != null &&
-                                                  method['name'].toString().toLowerCase().contains('yappy') &&
-                                                  paymentControllers[method['id']]?.text != null &&
-                                                  (paymentControllers[method['id']]?.text ?? '0.0') != '0.0')
+                                                  method['name']
+                                                      .toString()
+                                                      .toLowerCase()
+                                                      .contains('yappy') &&
+                                                  paymentControllers[method['id']]
+                                                          ?.text !=
+                                                      null &&
+                                                  (paymentControllers[method['id']]
+                                                              ?.text ??
+                                                          '0.0') !=
+                                                      '0.0')
                                                 if (yappyTransactionId != null)
                                                   IconButton(
                                                     icon: Icon(Icons.cancel),
                                                     color: ColorTheme.error,
-                                                    tooltip: 'Anular transacción Yappy',
+                                                    tooltip:
+                                                        'Anular transacción Yappy',
                                                     onPressed: () async {
                                                       final confirm = await showDialog(
                                                         context: context,
                                                         builder: (context) {
                                                           return AlertDialog(
-                                                            backgroundColor: Theme.of(context).cardColor,
-                                                            title: Text(AppLocale.cancelYappyTransaction.getString(context)),
+                                                            backgroundColor:
+                                                                Theme.of(
+                                                                  context,
+                                                                ).cardColor,
+                                                            title: Text(
+                                                              AppLocale
+                                                                  .cancelYappyTransaction
+                                                                  .getString(
+                                                                    context,
+                                                                  ),
+                                                            ),
                                                             actions: [
                                                               TextButton(
-                                                                onPressed: () => Navigator.pop(context, false),
-                                                                child: Text(AppLocale.cancel.getString(context)),
+                                                                onPressed: () =>
+                                                                    Navigator.pop(
+                                                                      context,
+                                                                      false,
+                                                                    ),
+                                                                child: Text(
+                                                                  AppLocale
+                                                                      .cancel
+                                                                      .getString(
+                                                                        context,
+                                                                      ),
+                                                                ),
                                                               ),
                                                               ElevatedButton(
-                                                                onPressed: () => Navigator.pop(context, true),
+                                                                onPressed: () =>
+                                                                    Navigator.pop(
+                                                                      context,
+                                                                      true,
+                                                                    ),
                                                                 child: Text(
-                                                                  AppLocale.confirm.getString(context),
-                                                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                                                                    color: Theme.of(context).colorScheme.surface,
-                                                                  ),
+                                                                  AppLocale
+                                                                      .confirm
+                                                                      .getString(
+                                                                        context,
+                                                                      ),
+                                                                  style: Theme.of(context)
+                                                                      .textTheme
+                                                                      .bodySmall
+                                                                      ?.copyWith(
+                                                                        color: Theme.of(
+                                                                          context,
+                                                                        ).colorScheme.surface,
+                                                                      ),
                                                                 ),
                                                               ),
                                                             ],
@@ -2931,16 +4047,25 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                         return;
                                                       }
 
-                                                      final paid = await cancelYappyTransaction(transactionId: yappyTransactionId!);
+                                                      final paid =
+                                                          await cancelYappyTransaction(
+                                                            transactionId:
+                                                                yappyTransactionId!,
+                                                          );
                                                       if (paid) {
                                                         if (mounted) {
-                                                          paymentControllers[method['id']]?.text = '0.0';
-                                                          yappyTransactionId = null;
+                                                          paymentControllers[method['id']]
+                                                                  ?.text =
+                                                              '0.0';
+                                                          yappyTransactionId =
+                                                              null;
                                                           _validateForm();
                                                           ToastMessage.show(
                                                             context: context,
-                                                            message: 'Pago anulado correctamente',
-                                                            type: ToastType.help,
+                                                            message:
+                                                                'Pago anulado correctamente',
+                                                            type:
+                                                                ToastType.help,
                                                           );
                                                         }
                                                       }
@@ -2948,14 +4073,23 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                                   ),
                                             ],
                                           ),
-                                          if (calculatedChange > 0 && method['isCash'])
+                                          if (calculatedChange > 0 &&
+                                              method['isCash'])
                                             Padding(
-                                              padding: const EdgeInsets.only(top: 2, bottom: 4),
+                                              padding: const EdgeInsets.only(
+                                                top: 2,
+                                                bottom: 4,
+                                              ),
                                               child: Text(
                                                 'Vuelto: \$${calculatedChange.toStringAsFixed(2)}',
-                                                style: Theme.of(
-                                                  context,
-                                                ).textTheme.bodyMedium?.copyWith(color: Theme.of(context).colorScheme.primary),
+                                                style: Theme.of(context)
+                                                    .textTheme
+                                                    .bodyMedium
+                                                    ?.copyWith(
+                                                      color: Theme.of(
+                                                        context,
+                                                      ).colorScheme.primary,
+                                                    ),
                                               ),
                                             ),
                                         ],
@@ -2967,12 +4101,19 @@ class _OrderNewPageState extends State<OrderNewPage> {
                             ],
                           ],
                         ),
-                        if (!_isInvoiceValid && clientSelected && products.isNotEmpty)
+                        if (!_isInvoiceValid &&
+                            clientSelected &&
+                            products.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(top: 8.0),
                             child: Text(
-                              AppLocale.paymentSumMustEqualTotal.getString(context),
-                              style: TextStyle(color: ColorTheme.error, fontSize: 13),
+                              AppLocale.paymentSumMustEqualTotal.getString(
+                                context,
+                              ),
+                              style: TextStyle(
+                                color: ColorTheme.error,
+                                fontSize: 13,
+                              ),
                             ),
                           ),
                       ],
@@ -2985,22 +4126,39 @@ class _OrderNewPageState extends State<OrderNewPage> {
                   margin: EdgeInsets.only(top: 24, bottom: 36),
                   child: Column(
                     children: [
-                      Center(child: Text(AppLocale.summary.getString(context), style: Theme.of(context).textTheme.titleLarge)),
-                      const SizedBox(height: CustomSpacer.medium),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(AppLocale.listSubtotal.getString(context), style: Theme.of(context).textTheme.bodyMedium),
-                          Text('\$${listSubtotal.toStringAsFixed(2)}', style: Theme.of(context).textTheme.bodyMedium),
-                        ],
+                      Center(
+                        child: Text(
+                          AppLocale.summary.getString(context),
+                          style: Theme.of(context).textTheme.titleLarge,
+                        ),
                       ),
                       const SizedBox(height: CustomSpacer.medium),
                       if (lineDiscountTotal > 0) ...[
                         Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Text(AppLocale.lineDiscounts.getString(context), style: Theme.of(context).textTheme.bodyMedium),
-                            Text('-\$${lineDiscountTotal.toStringAsFixed(2)}', style: Theme.of(context).textTheme.bodyMedium),
+                            Text(
+                              AppLocale.priceList.getString(context),
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            Text(
+                              '\$${listSubtotal.toStringAsFixed(2)}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: CustomSpacer.medium),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              AppLocale.lineDiscounts.getString(context),
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
+                            Text(
+                              '-\$${lineDiscountTotal.toStringAsFixed(2)}',
+                              style: Theme.of(context).textTheme.bodyMedium,
+                            ),
                           ],
                         ),
                         const SizedBox(height: CustomSpacer.medium),
@@ -3008,25 +4166,46 @@ class _OrderNewPageState extends State<OrderNewPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(AppLocale.netSubtotal.getString(context), style: Theme.of(context).textTheme.bodyMedium),
-                          Text('\$${subtotal.toStringAsFixed(2)}', style: Theme.of(context).textTheme.bodyMedium),
+                          Text(
+                            AppLocale.subtotal.getString(context),
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
+                          Text(
+                            '\$${subtotal.toStringAsFixed(2)}',
+                            style: Theme.of(context).textTheme.bodyMedium,
+                          ),
                         ],
                       ),
                       const SizedBox(height: CustomSpacer.medium),
-                      if (invoiceLines.isNotEmpty && getTotalTaxAmount() > 0) ...[
+                      if (invoiceLines.isNotEmpty &&
+                          getTotalTaxAmount() > 0) ...[
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Text(AppLocale.taxes.getString(context), style: Theme.of(context).textTheme.titleMedium),
+                            Text(
+                              AppLocale.taxes.getString(context),
+                              style: Theme.of(context).textTheme.titleMedium,
+                            ),
                             const SizedBox(height: CustomSpacer.small),
                             ...getGroupedTaxTotals().entries
                                 .where((entry) => entry.value > 0)
                                 .map(
                                   (entry) => Row(
-                                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    mainAxisAlignment:
+                                        MainAxisAlignment.spaceBetween,
                                     children: [
-                                      Text(entry.key, style: Theme.of(context).textTheme.bodyMedium),
-                                      Text('\$${entry.value.toStringAsFixed(2)}', style: Theme.of(context).textTheme.bodyMedium),
+                                      Text(
+                                        entry.key,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodyMedium,
+                                      ),
+                                      Text(
+                                        '\$${entry.value.toStringAsFixed(2)}',
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodyMedium,
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -3036,11 +4215,13 @@ class _OrderNewPageState extends State<OrderNewPage> {
                               children: [
                                 Text(
                                   AppLocale.totalTaxes.getString(context),
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(fontWeight: FontWeight.bold),
                                 ),
                                 Text(
                                   '\$${getTotalTaxAmount().toStringAsFixed(2)}',
-                                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(fontWeight: FontWeight.bold),
                                 ),
                               ],
                             ),
@@ -3051,19 +4232,40 @@ class _OrderNewPageState extends State<OrderNewPage> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          Text(AppLocale.totalWithTaxes.getString(context), style: Theme.of(context).textTheme.bodyMedium),
-                          Text('\$${totalAmount.toStringAsFixed(2)}', style: Theme.of(context).textTheme.bodyMedium),
+                          Text(
+                            AppLocale.netSubtotal.getString(context),
+                            style: specialDiscountSummary.isEmpty
+                                ? Theme.of(context).textTheme.titleLarge
+                                : Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
+                          Text(
+                            '\$${totalAmount.toStringAsFixed(2)}',
+                            style: specialDiscountSummary.isEmpty
+                                ? Theme.of(context).textTheme.titleLarge
+                                : Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(fontWeight: FontWeight.bold),
+                          ),
                         ],
                       ),
                       if (specialDiscountSummary.isNotEmpty) ...[
                         const SizedBox(height: CustomSpacer.medium),
                         ...specialDiscountSummary.map(
                           (discount) => Padding(
-                            padding: const EdgeInsets.only(bottom: CustomSpacer.small),
+                            padding: const EdgeInsets.only(
+                              bottom: CustomSpacer.small,
+                            ),
                             child: Row(
                               mainAxisAlignment: MainAxisAlignment.spaceBetween,
                               children: [
-                                Expanded(child: Text(discount['Name'].toString(), style: Theme.of(context).textTheme.bodyMedium)),
+                                Expanded(
+                                  child: Text(
+                                    discount['Name'].toString(),
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.bodyMedium,
+                                  ),
+                                ),
                                 Text(
                                   '-\$${(discount['Amount'] as double).toStringAsFixed(2)}',
                                   style: Theme.of(context).textTheme.bodyMedium,
@@ -3072,15 +4274,21 @@ class _OrderNewPageState extends State<OrderNewPage> {
                             ),
                           ),
                         ),
+                        const SizedBox(height: CustomSpacer.medium),
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              AppLocale.totalToPay.getString(context),
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                            Text(
+                              '\$${netTotalAmount.toStringAsFixed(2)}',
+                              style: Theme.of(context).textTheme.titleLarge,
+                            ),
+                          ],
+                        ),
                       ],
-                      const SizedBox(height: CustomSpacer.medium),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Text(AppLocale.totalToPay.getString(context), style: Theme.of(context).textTheme.titleLarge),
-                          Text('\$${netTotalAmount.toStringAsFixed(2)}', style: Theme.of(context).textTheme.titleLarge),
-                        ],
-                      ),
                       const Divider(),
                       const SizedBox(height: CustomSpacer.xlarge),
                       if (isDocActionsLoading)
@@ -3090,7 +4298,9 @@ class _OrderNewPageState extends State<OrderNewPage> {
                           options: POS.documentActions,
                           idKey: 'code',
                           nameKey: 'name',
-                          labelText: AppLocale.documentAction.getString(context),
+                          labelText: AppLocale.documentAction.getString(
+                            context,
+                          ),
                           value: selectedDocActionCode,
                           showSearchBox: false,
                           onChanged: (value) {
@@ -3105,30 +4315,52 @@ class _OrderNewPageState extends State<OrderNewPage> {
                         child: TextButton.icon(
                           style: TextButton.styleFrom(
                             foregroundColor: Theme.of(context).primaryColor,
-                            backgroundColor: Theme.of(context).primaryColor.withOpacity(0.08),
+                            backgroundColor: Theme.of(
+                              context,
+                            ).primaryColor.withOpacity(0.08),
                             disabledForegroundColor: Colors.grey.shade500,
-                            disabledBackgroundColor: Colors.grey.withOpacity(0.06),
-                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                            disabledBackgroundColor: Colors.grey.withOpacity(
+                              0.06,
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 13,
+                            ),
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(8),
                               side: BorderSide(
                                 color: _hasMeaningfulContent && !isSending
-                                    ? Theme.of(context).primaryColor.withOpacity(0.35)
+                                    ? Theme.of(
+                                        context,
+                                      ).primaryColor.withOpacity(0.35)
                                     : Colors.grey.withOpacity(0.2),
                               ),
                             ),
                           ),
-                          icon: const Icon(Icons.pause_circle_outline, size: 20),
-                          label: Text(AppLocale.putOnHold.getString(context), style: const TextStyle(fontWeight: FontWeight.w600)),
-                          onPressed: _hasMeaningfulContent && !isSending ? _putOnHold : null,
+                          icon: const Icon(
+                            Icons.pause_circle_outline,
+                            size: 20,
+                          ),
+                          label: Text(
+                            AppLocale.putOnHold.getString(context),
+                            style: const TextStyle(fontWeight: FontWeight.w600),
+                          ),
+                          onPressed: _hasMeaningfulContent && !isSending
+                              ? _putOnHold
+                              : null,
                         ),
                       ),
                       const SizedBox(height: CustomSpacer.small),
-                      if (invoiceLines.any((line) => line['priceSyncState'] == 'changed')) ...[
+                      if (invoiceLines.any(
+                        (line) => line['priceSyncState'] == 'changed',
+                      )) ...[
                         Text(
                           AppLocale.priceValidationRequired.getString(context),
                           textAlign: TextAlign.center,
-                          style: TextStyle(color: Theme.of(context).colorScheme.error, fontWeight: FontWeight.w700),
+                          style: TextStyle(
+                            color: Theme.of(context).colorScheme.error,
+                            fontWeight: FontWeight.w700,
+                          ),
                         ),
                         const SizedBox(height: CustomSpacer.small),
                       ],
@@ -3139,8 +4371,12 @@ class _OrderNewPageState extends State<OrderNewPage> {
                                 fullWidth: true,
                                 texto: AppLocale.process.getString(context),
                                 enable: _isInvoiceValid,
-                                onPressed: () =>
-                                    _isInvoiceValid ? _createInvoice(product: invoiceLines, bPartner: selectedBPartnerID ?? 0) : null,
+                                onPressed: () => _isInvoiceValid
+                                    ? _createInvoice(
+                                        product: invoiceLines,
+                                        bPartner: selectedBPartnerID ?? 0,
+                                      )
+                                    : null,
                               ),
                       ),
                     ],
