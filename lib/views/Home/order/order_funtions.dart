@@ -5,6 +5,7 @@ import 'package:http/http.dart';
 import '../../../localization/app_locale.dart';
 import 'package:primware/API/pos.api.dart';
 import 'package:primware/API/user.api.dart';
+import 'package:primware/shared/format_date_api.dart';
 import '../../../API/endpoint.dart';
 import 'dart:convert';
 import '../../../API/token.api.dart';
@@ -320,7 +321,13 @@ Future<Map<String, dynamic>> postInvoice({
           'Content-Type': 'application/json',
           'Authorization': Token.auth!,
         },
-        body: jsonEncode(orderData),
+        // Sin DateOrdered, iDempiere usa la fecha de la sesión REST (la hora del login, no la de
+        // la venta) y el cierre de caja, que filtra por DateOrdered, deja ventas en otro cierre.
+        // En el PUT no se envía, para conservar la fecha original de la orden.
+        body: jsonEncode({
+          ...orderData,
+          "DateOrdered": formatDateTimeForApi(DateTime.now()),
+        }),
       );
     }
 
